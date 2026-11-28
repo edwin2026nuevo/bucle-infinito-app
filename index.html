@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bucle Infinito - Control Financiero</title>
-  <script src="config.js"></script>
   <style>
     :root {
       --bg-gold: #f6b91e;
@@ -94,18 +93,6 @@
       box-shadow: 0 4px 10px rgba(15,41,66,0.08);
     }
     .dot-green { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
-    .btn-gear {
-      background: var(--white);
-      border: none;
-      width: 32px; height: 32px;
-      border-radius: 50%;
-      display: grid; place-items: center;
-      cursor: pointer;
-      color: var(--navy);
-      box-shadow: 0 4px 10px rgba(15,41,66,0.08);
-      transition: transform 0.2s;
-    }
-    .btn-gear:hover { transform: rotate(45deg); }
     .user-chip {
       display: flex; align-items: center; gap: 8px;
       font-size: 13px; font-weight: 700; color: var(--navy);
@@ -349,23 +336,6 @@
       padding: 5px 11px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
-    /* MODAL PARA CONFIGURACIÓN MANUAL */
-    .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(15,41,66,0.6);
-      z-index: 99; place-items: center; padding: 20px;
-    }
-    .modal-card {
-      background: var(--white); padding: 24px; border-radius: 20px;
-      width: 100%; max-width: 480px; box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-    }
-    .modal-card h3 { margin-bottom: 10px; font-size: 16px; }
-    .modal-card p { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
-    .modal-card input {
-      width: 100%; padding: 10px 12px; border: 2px solid #cbd5e1;
-      border-radius: 10px; font-size: 13px; margin-bottom: 14px;
-    }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
-
     @media (max-width: 1100px) {
       .main-grid { grid-template-columns: 1fr; }
       .dock-nav { grid-template-columns: repeat(4, 1fr); }
@@ -398,9 +368,6 @@
 
       <div class="header-right">
         <div class="pill-status"><span class="dot-green"></span><span id="statusTxt">Conectando...</span></div>
-        <button type="button" class="btn-gear" title="Configurar URL de conexión" onclick="abrirModalUrl()">
-          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        </button>
         <div class="user-chip"><span>🇨🇴 Edwin Alexander</span><div class="avatar">EA</div></div>
       </div>
     </header>
@@ -595,42 +562,8 @@
     </div>
   </div>
 
-  <!-- MODAL CONFIGURAR URL -->
-  <div class="modal-bg" id="modalUrl">
-    <div class="modal-card">
-      <h3>Configurar Conexión con Google Sheets</h3>
-      <p>Pega aquí la URL de tu aplicación web de Google Apps Script (termina en <b>/exec</b>):</p>
-      <input type="text" id="inputApiUrl" placeholder="https://script.google.com/macros/s/.../exec">
-      <div class="modal-actions">
-        <button type="button" class="btn-pill" style="background:#94a3b8; padding:10px 18px;" onclick="cerrarModalUrl()">Cancelar</button>
-        <button type="button" class="btn-pill btn-navy" style="padding:10px 18px;" onclick="guardarUrlModal()">Guardar y Conectar</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    let API_URL = (window.APP_CONFIG && window.APP_CONFIG.API_URL) || localStorage.getItem("BUCLE_API_URL") || "";
-
-    function abrirModalUrl() {
-      document.getElementById("inputApiUrl").value = API_URL;
-      document.getElementById("modalUrl").style.display = "grid";
-    }
-
-    function cerrarModalUrl() {
-      document.getElementById("modalUrl").style.display = "none";
-    }
-
-    function guardarUrlModal() {
-      const val = document.getElementById("inputApiUrl").value.trim();
-      if (val && val.startsWith("http")) {
-        API_URL = val;
-        localStorage.setItem("BUCLE_API_URL", API_URL);
-        cerrarModalUrl();
-        cargar();
-      } else {
-        alert("Por favor pega una URL válida que empiece con https://");
-      }
-    }
+    const API_URL = "https://script.google.com/macros/s/AKfycbxecNQa1pd3D5M3Y9oa920nCkngW65z0mbeIuiljI351feKXSSj2endVmey90v9lqSuFg/exec";
 
     let datos = [], tipo = "Egreso", editar = false, filtro = "";
     const catIn = ["Moto", "Salario / Trabajo", "Ganancias de Trading", "Otro Ingreso"];
@@ -662,11 +595,6 @@
     }
 
     async function cargar() {
-      if (!API_URL || !API_URL.startsWith("http")) {
-        document.getElementById("statusTxt").textContent = "Configurar URL (⚙️)";
-        document.getElementById("tbody").innerHTML = `<tr><td colspan="9" style="text-align:center; padding:24px;">Haz clic en el engranaje (⚙️) arriba a la derecha para pegar tu enlace de Google Apps Script.</td></tr>`;
-        return;
-      }
       try {
         document.getElementById("statusTxt").textContent = "Sincronizando...";
         const res = await fetch(API_URL);
@@ -675,7 +603,7 @@
         render();
       } catch (e) {
         document.getElementById("statusTxt").textContent = "Error conexión";
-        document.getElementById("tbody").innerHTML = `<tr><td colspan="9" style="text-align:center; padding:24px; color:#dc2626;">Error al conectar con Google Sheets. Verifica tu enlace en el engranaje (⚙️).</td></tr>`;
+        document.getElementById("tbody").innerHTML = `<tr><td colspan="9" style="text-align:center; padding:24px; color:#dc2626;">Error de red al consultar Google Sheets: ${e.message}</td></tr>`;
       }
     }
 
@@ -834,7 +762,6 @@
       a.download = "BucleInfinito_Reporte.csv"; a.click();
     }
 
-    // Ejecución directa al cargar el DOM
     iniciarApp();
   </script>
 </body>

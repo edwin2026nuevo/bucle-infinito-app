@@ -69,17 +69,20 @@
     .nav-text { color:#fff; text-align:center; }
     .nav-btn.active { background:var(--navy); box-shadow:0 2px 0 rgba(0,0,0,.16); }
     .flow-board {
-      display:grid; grid-template-columns:minmax(0,1fr) 106px; gap:20px; align-items:center;
+      display:grid; grid-template-columns:minmax(0,1fr) 106px; gap:18px; align-items:center;
       width:100%;
     }
-    .flow-main { min-width:0; display:flex; flex-direction:column; gap:24px; }
+    .flow-main {
+      min-width:0; width:100%; max-width:1120px; display:flex;
+      flex-direction:column; gap:18px;
+    }
     .flow-top {
-      display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px;
+      display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px;
       align-items:center; position:relative;
     }
     .flow-bottom {
-      display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px;
-      align-items:center; position:relative;
+      display:grid; grid-template-columns:repeat(4,minmax(150px,220px));
+      justify-content:space-between; gap:18px; align-items:center; position:relative;
     }
     .flow-card {
       position:relative; min-height:58px; padding:9px 12px; background:#fff;
@@ -121,18 +124,18 @@
     .big-btn.selected { outline:3px solid #fff; }
     .panel-card {
       display:none; background:#fff; border:1px solid #e2e8f0; border-radius:12px;
-      padding:14px; box-shadow:0 4px 12px rgba(0,0,0,.08); width:100%; min-width:0;
+      padding:10px 12px; box-shadow:0 3px 9px rgba(0,0,0,.07); width:100%; min-width:0;
     }
-    .form-row { display:grid; grid-template-columns:1fr 1.3fr 1.2fr 1fr; gap:10px; align-items:end; width:100%; }
+    .form-row { display:grid; grid-template-columns:.9fr 1.2fr 1.1fr .9fr; gap:8px; align-items:end; width:100%; }
     .form-group { display:flex; flex-direction:column; gap:5px; min-width:0; }
     .form-group label { font-size:.74rem; font-weight:800; color:var(--text); }
     .form-control {
-      width:100%; min-width:0; height:38px; padding:0 10px; border:1px solid #cbd5e1;
+      width:100%; min-width:0; height:34px; padding:0 9px; border:1px solid #cbd5e1;
       border-radius:8px; font-size:.85rem; color:var(--text); background:#f8fafc;
     }
     .form-control:focus { outline:2px solid #fbbf24; border-color:#d97706; }
     .submit-btn {
-      width:100%; min-height:38px; border:0; border-radius:8px; background:var(--navy);
+      width:100%; min-height:34px; border:0; border-radius:8px; background:var(--navy);
       color:#fff; font-size:.82rem; font-weight:800; cursor:pointer; padding:8px;
     }
     .table-wrapper {
@@ -156,6 +159,7 @@
       .container { padding:8px 10px 22px; }
       .navbar { align-items:flex-start; }
       .flow-board { grid-template-columns:1fr; gap:12px; }
+      .flow-main { max-width:none; }
       .action-col { order:-1; display:grid; grid-template-columns:1fr 1fr; }
       .big-btn { min-height:52px; border-radius:10px; }
       .flow-main { gap:14px; }
@@ -173,7 +177,7 @@
       .brand-title { font-size:1.1rem; }
       .nav-right { width:100%; justify-content:space-between; }
       .flow-top { grid-template-columns:1fr; gap:9px; }
-      .flow-bottom { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .flow-bottom { grid-template-columns:repeat(2,minmax(0,1fr)); justify-content:stretch; }
       .flow-top .flow-arrow { display:none; }
       .flow-bottom .flow-arrow { display:none; }
       .flow-note { margin-top:-5px; }
@@ -242,12 +246,13 @@
                 <span class="flow-label">FONDO 9%</span>
                 <strong class="flow-value gold">$ <span id="val-fondo">0</span></strong>
               </div>
-
+              <span class="flow-arrow arrow-income-vault" aria-hidden="true">➜</span>
+              <span class="flow-arrow arrow-vault-fund" aria-hidden="true">➜</span>
             </div>
-            <p class="flow-note">Cada ingreso bruto se distribuye de forma independiente: 1% · 9% · 90%. La Bóveda permanece intocable.</p>
+            <p class="flow-note">Cada ingreso se divide sobre el bruto: 1% Bóveda · 9% Fondo · 90% Efectivo Libre.</p>
             <div class="flow-bottom">
               <div class="flow-card">
-                <span class="flow-label">INVERSIÓN · DESDE FONDO 9%</span>
+                <span class="flow-label">INVERSIÓN · SALE DEL FONDO 9%</span>
                 <strong class="flow-value" id="val-inversion">$ 0</strong>
               </div>
               <div class="flow-card">
@@ -262,9 +267,10 @@
                 <span class="flow-label">EFECTIVO DISPONIBLE</span>
                 <strong class="flow-value positive">$ <span id="val-libre">0</span></strong>
               </div>
-
+              <span class="flow-arrow arrow-cash-debt" aria-hidden="true">←</span>
+              <span class="flow-arrow arrow-debt-expenses" aria-hidden="true">←</span>
             </div>
-            <p class="flow-note">La inversión se descuenta únicamente del Fondo 9%. Los gastos y las deudas se descuentan del Efectivo Libre.</p>
+            <p class="flow-note">Inversión y emergencias salen del Fondo 9%. Gastos básicos y deudas salen del Efectivo Libre.</p>
           </div>
           <div class="action-col">
             <button class="big-btn btn-ingreso selected" id="mode-ingreso" onclick="setMode('Ingreso')">+ INGRESO</button>

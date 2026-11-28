@@ -162,6 +162,28 @@
     .txt-green { color: #059669; font-weight: 700; }
     .txt-red { color: #dc2626; font-weight: 700; }
 
+    /* FINANCIAL FLOW SUMMARY (new dashboard logic; original visual design retained) */
+    .flow-summary { margin-bottom: 18px; }
+    .flow-summary-title { color: #16243e; font-size: 15px; font-weight: 800; margin-bottom: 12px; }
+    .flow-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .flow-metric { background: #fff; border: 1.5px solid #fed7aa; border-radius: 12px; padding: 12px; min-width: 0; }
+    .flow-metric.primary { border-color: #d98218; }
+    .flow-metric-label { color: #475569; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .35px; margin-bottom: 6px; }
+    .flow-metric-value { color: #d98218; font-size: 19px; font-weight: 800; overflow-wrap: anywhere; }
+    .flow-metric-note { color: #64748b; font-size: 10px; margin-top: 4px; }
+    .flow-connector { text-align: center; color: #d98218; font-size: 17px; font-weight: 800; line-height: 1; margin: -2px 0 8px; }
+    .flow-row.destinations { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .flow-row.destinations .flow-metric-value { font-size: 17px; }
+    .balance-negative { color: #dc2626 !important; }
+    @media (max-width: 860px) {
+      .flow-row, .flow-row.destinations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 420px) {
+      .flow-row, .flow-row.destinations { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .flow-metric { padding: 10px; }
+      .flow-metric-value { font-size: 16px; }
+    }
+
     /* RESPONSIVE MOBILE */
     @media (max-width: 860px) {
       .main-layout { grid-template-columns: 1fr; }
@@ -312,23 +334,35 @@
   }
 
   function renderAll() {
-    let boveda1 = 0, ing9 = 0, egr9 = 0, libre = 0, invertido = 0, trading = 0, deudas = 0;
+    let ingresos = 0, boveda1 = 0, ing9 = 0, egr9 = 0, libre = 0;
+    let invertido = 0, trading = 0, deudas = 0, gastosBasicos = 0;
 
     registros.forEach(r => {
       const p1 = Number(r["Peaje_1"] || 0);
       const p9 = Number(r["Peaje_9"] || 0);
       const neto = Number(r["Monto_Neto"] || 0);
-      const tipo = r["Tipo"];
-      const cat = r["Categoría"];
-      const bol = r["Bolsillo"];
+      const bruto = Number(r["Bruto"] || 0);
+      const tipo = String(r["Tipo"] || "");
+      const cat = String(r["Categoría"] || "");
+      const bol = String(r["Bolsillo"] || "");
 
-      boveda1 += Math.abs(p1);
-      ing9 += Math.abs(p9);
-      if (tipo === "Egreso" && bol === "Fondo 9%") egr9 += neto;
-      if (bol === "Efectivo Libre") libre += neto;
-      if (tipo === "Egreso" && bol === "Fondo 9%" && cat === "Enviar a Inversión") invertido += Math.abs(neto);
-      if (tipo === "Ingreso" && cat === "Trading (Ganancias)") trading += Number(r["Bruto"] || 0);
-      if (cat === "Deuda") deudas += Math.abs(neto);
+      if (tipo === "Ingreso") {
+        ingresos += bruto;
+        boveda1 += Math.abs(p1);
+        ing9 += Math.abs(p9);
+        if (cat === "Trading (Ganancias)") trading += bruto;
+      }
+      if (tipo === "Egreso" && bol === "Fondo 9%") {
+        egr9 += neto;
+        if (cat === "Enviar a Inversión") invertido += Math.abs(neto);
+      }
+      if (bol === "Efectivo Libre") {
+        libre += neto;
+        if (tipo === "Egreso" && cat === "Deuda") deudas += Math.abs(neto);
+        if (tipo === "Egreso" && ["Gasolina", "Comida / Gustos", "Otro Gasto"].includes(cat)) {
+          gastosBasicos += Math.abs(neto);
+        }
+      }
     });
 
     const fondo9 = ing9 + egr9;
@@ -336,17 +370,16 @@
     document.getElementById("valFondo9").textContent = fmt(fondo9);
     document.getElementById("valLibre").textContent = fmt(libre);
 
-    // Render Table
     const tbody = document.getElementById("tableBody");
     tbody.innerHTML = registros.slice(0, 30).map((r, idx) => {
       const p1 = Number(r["Peaje_1"] || 0);
       const p9 = Number(r["Peaje_9"] || 0);
       const neto = Number(r["Monto_Neto"] || 0);
       return `<tr>
-        <td>#${idx}</td>
+        <td>#${idx + 1}</td>
         <td>${formatFecha(r["Fecha"])}</td>
-        <td>${r["Tipo"]}</td>
-        <td>${r["Categoría"]}</td>
+        <td>${r["Tipo"] || ""}</td>
+        <td>${r["Categoría"] || ""}</td>
         <td class="${p1 !== 0 ? 'txt-gold' : ''}">${p1 !== 0 ? '-$' + fmt(Math.abs(p1)) : '$0'}</td>
         <td class="${p9 !== 0 ? 'txt-gold' : ''}">${p9 !== 0 ? '-$' + fmt(Math.abs(p9)) : '$0'}</td>
         <td class="${neto >= 0 ? 'txt-green' : 'txt-red'}">${neto >= 0 ? '+$' + fmt(neto) : '-$' + fmt(Math.abs(neto))}</td>
@@ -354,7 +387,7 @@
       </tr>`;
     }).join("");
 
-    renderPanel({ fondo9, invertido, trading, deudas });
+    renderPanel({ ingresos, fondo9, invertido, trading, deudas, gastosBasicos, libre, boveda1 });
   }
 
   function setTab(tab, btn) {
@@ -376,8 +409,26 @@
     const hoy = new Date().toISOString().split("T")[0];
 
     if (currentTab === "tablero") {
+      const saldoClass = stats.libre < 0 ? "balance-negative" : "";
+      const flowHtml = `
+        <div class="flow-summary">
+          <div class="flow-summary-title">Flujo del dinero</div>
+          <div class="flow-row">
+            <div class="flow-metric primary"><div class="flow-metric-label">Ingresos acumulados</div><div class="flow-metric-value">$${fmt(stats.ingresos)}</div><div class="flow-metric-note">Total bruto recibido</div></div>
+            <div class="flow-metric"><div class="flow-metric-label">Bóveda Vitalicia 1%</div><div class="flow-metric-value">$${fmt(stats.boveda1)}</div><div class="flow-metric-note">Ahorro intocable</div></div>
+            <div class="flow-metric"><div class="flow-metric-label">Fondo 9%</div><div class="flow-metric-value">$${fmt(stats.fondo9)}</div><div class="flow-metric-note">Emergencias e inversión</div></div>
+            <div class="flow-metric"><div class="flow-metric-label">Efectivo disponible</div><div class="flow-metric-value ${saldoClass}">$${fmt(stats.libre)}</div><div class="flow-metric-note">Saldo actual del 90%</div></div>
+          </div>
+          <div class="flow-connector">↓ Distribución y uso del dinero disponible ↓</div>
+          <div class="flow-row destinations">
+            <div class="flow-metric"><div class="flow-metric-label">Inversión</div><div class="flow-metric-value">$${fmt(stats.invertido)}</div><div class="flow-metric-note">Transferido desde Fondo 9%</div></div>
+            <div class="flow-metric"><div class="flow-metric-label">Gastos básicos</div><div class="flow-metric-value">$${fmt(stats.gastosBasicos)}</div><div class="flow-metric-note">Gasolina, comida y otros</div></div>
+            <div class="flow-metric"><div class="flow-metric-label">Pago de deudas</div><div class="flow-metric-value">$${fmt(stats.deudas)}</div><div class="flow-metric-note">Abonos registrados</div></div>
+            <div class="flow-metric"><div class="flow-metric-label">Ganancias de trading</div><div class="flow-metric-value">$${fmt(stats.trading)}</div><div class="flow-metric-note">Ingresos que vuelven al ciclo</div></div>
+          </div>
+        </div>`;
       if (currentMode === "INGRESO") {
-        panel.innerHTML = `
+        panel.innerHTML = flowHtml + `
           <div class="form-grid">
             <div class="field"><label>Fecha</label><input type="date" id="inFecha" value="${hoy}"></div>
             <div class="field"><label>Fuente de Ingreso</label>
@@ -391,7 +442,7 @@
             <button class="btn-submit" onclick="guardarRegistro('INGRESO')">Registrar Ingreso</button>
           </div>`;
       } else {
-        panel.innerHTML = `
+        panel.innerHTML = flowHtml + `
           <div class="form-grid">
             <div class="field"><label>Descontar de</label>
               <select id="outBolsillo" onchange="actualizarCatsEgreso()">
@@ -442,6 +493,21 @@
       : `<option>Enviar a Inversión</option><option>Emergencia Médica / Hogar</option>`;
   }
 
+  function calcularSaldoBolsillo(bolsillo) {
+    if (bolsillo === "Fondo 9%") {
+      let saldo = 0;
+      registros.forEach(r => {
+        if (r.Tipo === "Ingreso") saldo += Math.abs(Number(r.Peaje_9 || 0));
+        if (r.Tipo === "Egreso" && r.Bolsillo === "Fondo 9%") saldo += Number(r.Monto_Neto || 0);
+      });
+      return saldo;
+    }
+    if (bolsillo === "Efectivo Libre") {
+      return registros.reduce((total, r) => r.Bolsillo === "Efectivo Libre" ? total + Number(r.Monto_Neto || 0) : total, 0);
+    }
+    return 0; // La Bóveda Vitalicia no admite egresos.
+  }
+
   async function guardarRegistro(modo) {
     document.getElementById("syncStatus").textContent = "⏳ Guardando...";
     let row = {};
@@ -450,7 +516,10 @@
       const fecha = `${f[2]}/${f[1]}/${f[0]}`;
       const cat = document.getElementById("inCat").value;
       const bruto = Number(document.getElementById("inMonto").value);
-      if (!bruto || bruto <= 0) return alert("Ingresa un monto válido");
+      if (!bruto || !Number.isFinite(bruto) || bruto <= 0) {
+        document.getElementById("syncStatus").textContent = "☁️ Google Sheets";
+        return alert("Ingresa un monto válido");
+      }
       const p1 = -Math.round(bruto * 0.01);
       const p9 = -Math.round(bruto * 0.09);
       row = { Fecha: fecha, Tipo: "Ingreso", Categoría: cat, Bruto: bruto, Peaje_1: p1, Peaje_9: p9, Monto_Neto: bruto + p1 + p9, Bolsillo: "Efectivo Libre" };
@@ -460,11 +529,33 @@
       const bol = document.getElementById("outBolsillo").value;
       const cat = document.getElementById("outCat").value;
       const monto = Number(document.getElementById("outMonto").value);
-      if (!monto || monto <= 0) return alert("Ingresa un monto válido");
+      if (!monto || !Number.isFinite(monto) || monto <= 0) {
+        document.getElementById("syncStatus").textContent = "☁️ Google Sheets";
+        return alert("Ingresa un monto válido");
+      }
+      const saldoActual = calcularSaldoBolsillo(bol);
+      if (monto > saldoActual) {
+        document.getElementById("syncStatus").textContent = "☁️ Google Sheets";
+        return alert(`Saldo insuficiente en ${bol}. Disponible: $${fmt(saldoActual)}.`);
+      }
+      if (bol === "Fondo 9%" && !["Enviar a Inversión", "Emergencia Médica / Hogar"].includes(cat)) {
+        document.getElementById("syncStatus").textContent = "☁️ Google Sheets";
+        return alert("El Fondo 9% solo permite inversión o emergencias médicas / del hogar.");
+      }
+      if (bol === "Efectivo Libre" && cat === "Enviar a Inversión") {
+        document.getElementById("syncStatus").textContent = "☁️ Google Sheets";
+        return alert("Las transferencias a inversión deben salir del Fondo 9%.");
+      }
       row = { Fecha: fecha, Tipo: "Egreso", Categoría: cat, Bruto: 0, Peaje_1: 0, Peaje_9: 0, Monto_Neto: -Math.abs(monto), Bolsillo: bol };
     }
-    await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "add", row }) });
-    await cargarDatos();
+    try {
+      const response = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "add", row }) });
+      if (!response.ok) throw new Error("No se pudo guardar el movimiento");
+      await cargarDatos();
+    } catch (error) {
+      document.getElementById("syncStatus").textContent = "⚠️ Error al guardar";
+      alert("No se pudo guardar el movimiento. Verifica la conexión e inténtalo de nuevo.");
+    }
   }
 
   async function editarRegistro() {

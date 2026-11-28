@@ -3,27 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bucle Infinito — Sistema de Flujo Financiero</title>
+  <title>BUCLE INFINITO | Dashboard Financiero</title>
   <style>
     :root {
-      --bg-gold-1: #fbbf24;
-      --bg-gold-2: #f59e0b;
-      --bg-gold-3: #d97706;
-      --navy-950: #071324;
-      --navy-900: #0b1e36;
-      --navy-800: #132c4e;
-      --blue-deep-1: #0c4a6e;
-      --blue-deep-2: #075985;
-      --emerald-1: #10b981;
-      --emerald-2: #047857;
-      --crimson-1: #ef4444;
-      --crimson-2: #b91c1c;
-      --surface: rgba(255, 255, 255, 0.96);
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --shadow-sm: 0 4px 12px rgba(7, 19, 36, 0.08);
-      --shadow-md: 0 12px 28px -4px rgba(7, 19, 36, 0.16), 0 4px 10px -2px rgba(7, 19, 36, 0.08);
-      --shadow-lg: 0 20px 40px -8px rgba(7, 19, 36, 0.25);
+      --gold-top: #f2be22;
+      --gold-mid: #e6a817;
+      --gold-bot: #d4900d;
+      --navy-dark: #071930;
+      --navy-mid: #0c2647;
+      --navy-light: #143866;
+      --blue-accent: #1d63b8;
+      --cyan-glow: #38bdf8;
+      --emerald: #10b981;
+      --crimson: #ef4444;
+      --card-bg: #ffffff;
+      --text-dark: #0b1e36;
+      --text-gray: #64748b;
+      --shadow-card: 0 10px 25px -5px rgba(7, 25, 48, 0.14), 0 4px 10px -3px rgba(7, 25, 48, 0.08);
+      --shadow-banner: 0 20px 35px -10px rgba(7, 25, 48, 0.45);
     }
 
     * {
@@ -35,477 +32,753 @@
     }
 
     body {
-      background: radial-gradient(circle at 15% 10%, #fde047 0%, var(--bg-gold-1) 38%, var(--bg-gold-2) 100%);
-      color: var(--text-main);
+      background: linear-gradient(145deg, var(--gold-top) 0%, var(--gold-mid) 50%, var(--gold-bot) 100%);
+      color: var(--text-dark);
       min-height: 100vh;
-      padding: 20px 28px 50px;
+      padding: 18px 28px 50px;
       position: relative;
       overflow-x: hidden;
     }
 
-    /* Sutil textura de cuadrícula arquitectónica en el fondo */
-    body::before {
-      content: "";
+    /* MARCAS DE AGUA GEOMÉTRICAS (ESTILO MONEDAS HEXAGONALES DERECHA) */
+    .watermark-layer {
       position: fixed;
-      inset: 0;
-      background-image: 
-        linear-gradient(rgba(11, 30, 54, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(11, 30, 54, 0.04) 1px, transparent 1px);
-      background-size: 32px 32px;
+      right: -30px;
+      top: 90px;
+      width: 440px;
+      height: 760px;
       pointer-events: none;
       z-index: 0;
+      opacity: 0.24;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
 
-    .app-wrapper {
+    .hex-coin {
+      width: 340px;
+      height: 360px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.65), rgba(255,255,255,0.08));
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .hex-coin::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      background: linear-gradient(135deg, rgba(212, 144, 13, 0.35), rgba(255,255,255,0.2));
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+    }
+
+    .hex-symbol {
+      position: relative;
+      z-index: 2;
+      font-size: 165px;
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.75);
+      line-height: 1;
+    }
+
+    .container {
       position: relative;
       z-index: 1;
-      max-width: 1360px;
+      max-width: 1340px;
       margin: 0 auto;
     }
 
-    /* ================= HEADER ================= */
-    header {
+    /* ================= BARRA SUPERIOR ================= */
+    .topbar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 16px;
       margin-bottom: 24px;
       flex-wrap: wrap;
-      gap: 14px;
     }
 
-    .brand {
+    .brand-group {
       display: flex;
       align-items: center;
       gap: 12px;
     }
 
-    .logo-badge {
-      width: 44px;
+    .brand-hex {
+      width: 42px;
       height: 44px;
-      border-radius: 14px;
-      background: linear-gradient(145deg, var(--navy-800), var(--navy-950));
-      color: #fbbf24;
+      background: linear-gradient(135deg, #1d63b8, #071930);
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
       display: grid;
       place-items: center;
-      font-size: 24px;
+      color: #38bdf8;
+      font-size: 20px;
       font-weight: 900;
-      box-shadow: 0 8px 18px rgba(7, 19, 36, 0.25), inset 0 1px 1px rgba(255,255,255,0.2);
     }
 
-    .brand-title {
-      font-size: 24px;
+    .brand-name {
+      font-size: 21px;
       font-weight: 900;
-      letter-spacing: -0.5px;
-      color: var(--navy-950);
-      line-height: 1;
+      letter-spacing: 0.5px;
+      color: #0b2c59;
     }
 
-    .brand-title span {
+    .brand-name span {
       font-weight: 300;
       color: #ffffff;
-      text-shadow: 0 2px 8px rgba(7, 19, 36, 0.15);
     }
 
-    .brand-sub {
-      font-size: 11px;
-      font-weight: 700;
-      color: rgba(11, 30, 54, 0.7);
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-      margin-top: 3px;
-    }
-
-    .header-pills {
+    /* Buscador / Selector de Mes integrado estilo barra blanca */
+    .top-search-bar {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 6px 14px;
       display: flex;
       align-items: center;
       gap: 10px;
+      box-shadow: 0 4px 12px rgba(7, 25, 48, 0.08);
+      min-width: 260px;
     }
 
-    .pill {
-      padding: 8px 16px;
+    .top-search-bar span {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-gray);
+      text-transform: uppercase;
+    }
+
+    .top-search-bar input {
+      border: none;
+      outline: none;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy-dark);
+      background: transparent;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    /* Pastillas de indicadores en tiempo real (estilo BTC/DAI - SQUA/BUSD) */
+    .ticker-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ticker-pill {
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.55);
       border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
+      padding: 6px 16px;
       display: flex;
       align-items: center;
       gap: 8px;
-      backdrop-filter: blur(10px);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy-dark);
     }
 
-    .pill-status {
-      background: rgba(255, 255, 255, 0.9);
-      color: var(--navy-900);
-      box-shadow: var(--shadow-sm);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+    .ticker-pill.white {
+      background: #ffffff;
+      box-shadow: 0 4px 12px rgba(7, 25, 48, 0.08);
     }
 
-    .dot-pulse {
-      width: 8px;
-      height: 8px;
+    .ticker-icon {
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
-    }
-
-    .pill-user {
-      background: linear-gradient(135deg, var(--navy-800), var(--navy-950));
-      color: #ffffff;
-      box-shadow: 0 6px 16px rgba(7, 19, 36, 0.25);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    /* ================= GRID MAESTRO DEL BUCLE ================= */
-    .bucle-master {
       display: grid;
-      grid-template-columns: 205px 1fr 175px;
-      gap: 18px;
-      margin-bottom: 24px;
-      align-items: stretch;
+      place-items: center;
+      font-size: 11px;
+      color: #fff;
+      font-weight: 900;
     }
 
-    /* COLUMNA IZQUIERDA */
-    .col-left {
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy-dark);
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--navy-mid), var(--navy-dark));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 13px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(7, 25, 48, 0.2);
+    }
+
+    /* ================= LAYOUT PRINCIPAL (IZQUIERDA + PANEL DERECHO) ================= */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    /* ================= COLUMNA IZQUIERDA ================= */
+    .left-column {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 20px;
     }
 
-    .date-card {
-      background: var(--surface);
-      border-radius: 20px;
-      padding: 14px 16px;
-      box-shadow: var(--shadow-md);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      text-align: center;
+    /* ICONOS DE NAVEGACIÓN CUADRADOS CON ICONO LINEAL AZUL */
+    .icon-dock {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 12px;
+    }
+
+    .dock-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: var(--navy-dark);
       transition: transform 0.2s ease;
     }
 
-    .date-card:hover { transform: translateY(-2px); }
-
-    .date-card label {
-      display: block;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      margin-bottom: 6px;
+    .dock-btn:hover {
+      transform: translateY(-3px);
     }
 
-    .date-card input {
-      width: 100%;
-      border: none;
-      background: #f1f5f9;
-      padding: 8px 10px;
-      border-radius: 10px;
-      font-size: 13.5px;
+    .dock-box {
+      width: 62px;
+      height: 62px;
+      border-radius: 16px;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 18px rgba(7, 25, 48, 0.12);
+      transition: all 0.2s ease;
+      border: 2px solid transparent;
+    }
+
+    .dock-box svg {
+      width: 28px;
+      height: 28px;
+      stroke: #1d63b8;
+      stroke-width: 1.8;
+      fill: none;
+    }
+
+    .dock-btn.active .dock-box {
+      background: linear-gradient(145deg, var(--navy-mid), var(--navy-dark));
+      box-shadow: 0 10px 22px rgba(7, 25, 48, 0.35);
+    }
+
+    .dock-btn.active .dock-box svg {
+      stroke: #ffffff;
+    }
+
+    .dock-label {
+      font-size: 11px;
       font-weight: 800;
-      color: var(--navy-900);
+      color: var(--navy-dark);
       text-align: center;
-      outline: none;
-      cursor: pointer;
     }
 
-    .income-hero {
-      flex: 1;
-      background: linear-gradient(160deg, var(--blue-deep-2) 0%, var(--blue-deep-1) 55%, var(--navy-950) 100%);
-      border-radius: 24px;
-      padding: 22px 18px;
+    /* BANNER HERO OSCURO CON ANILLO CIRCULAR DE PROGRESO */
+    .hero-banner {
+      background: linear-gradient(125deg, #061529 0%, #0b2447 55%, #113463 100%);
+      border-radius: 18px;
+      padding: 24px 32px;
       color: #ffffff;
+      box-shadow: var(--shadow-banner);
       display: flex;
-      flex-direction: column;
+      align-items: center;
       justify-content: space-between;
-      box-shadow: var(--shadow-lg), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      gap: 24px;
       position: relative;
       overflow: hidden;
     }
 
-    .income-hero::after {
-      content: "$";
+    .hero-banner::before {
+      content: "";
       position: absolute;
-      right: -12px;
-      bottom: -24px;
-      font-size: 130px;
-      font-weight: 900;
-      color: rgba(255, 255, 255, 0.05);
+      inset: 0;
+      background: radial-gradient(circle at 75% 50%, rgba(56, 189, 248, 0.14) 0%, transparent 60%);
       pointer-events: none;
     }
 
-    .income-tag {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: #7dd3fc;
+    .hero-left-info {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    /* Anillo SVG de porcentaje */
+    .ring-wrapper {
+      position: relative;
+      width: 76px;
+      height: 76px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .ring-wrapper svg {
+      width: 76px;
+      height: 76px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.15);
+      stroke-width: 6;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-dasharray: 201;
+      stroke-dashoffset: 60;
+      transition: stroke-dashoffset 0.6s ease;
+    }
+
+    .ring-text {
+      position: absolute;
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .hero-figures {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hero-sub-figure {
+      font-size: 13px;
+      font-weight: 700;
+      color: #93c5fd;
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
-    .income-amount-wrap {
-      margin: auto 0;
-      text-align: center;
-    }
-
-    .income-currency {
-      font-size: 18px;
-      font-weight: 700;
-      color: #bae6fd;
-      display: block;
-      margin-bottom: 2px;
-    }
-
-    .income-value {
-      font-size: 30px;
+    .hero-main-figure {
+      font-size: 32px;
       font-weight: 900;
-      letter-spacing: -0.8px;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
       font-variant-numeric: tabular-nums;
-      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-      word-break: break-word;
     }
 
-    .income-footer {
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.65);
-      text-align: center;
+    .hero-main-figure small {
+      font-size: 14px;
       font-weight: 600;
+      color: #cbd5e1;
     }
 
-    /* COLUMNA CENTRAL: NAVEGACIÓN + CIRCUITO */
-    .col-center {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
+    .hero-right-stat {
+      text-align: right;
     }
 
-    .nav-dock {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 10px;
-      background: rgba(255, 255, 255, 0.35);
-      backdrop-filter: blur(12px);
-      padding: 6px;
-      border-radius: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.5);
-      box-shadow: 0 4px 15px rgba(7, 19, 36, 0.06);
-    }
-
-    .nav-item {
-      background: transparent;
-      border: none;
-      border-radius: 14px;
-      padding: 9px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      color: var(--navy-900);
-      font-size: 11.5px;
+    .hero-growth {
+      font-size: 20px;
       font-weight: 800;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      color: #34d399;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
     }
 
-    .nav-item .ico {
-      font-size: 18px;
-      transition: transform 0.2s;
+    .hero-growth-label {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 700;
+      margin-top: 2px;
     }
 
-    .nav-item:hover {
-      background: rgba(255, 255, 255, 0.65);
+    /* FILA DE 3 MONEDEROS (CON LÍNEA INFERIOR DE COLOR) */
+    .wallets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
     }
 
-    .nav-item:hover .ico {
-      transform: scale(1.12);
-    }
-
-    .nav-item.active {
+    .wallet-card {
       background: #ffffff;
-      box-shadow: 0 6px 14px rgba(7, 19, 36, 0.12);
-      color: var(--navy-950);
-    }
-
-    /* FILAS DE TARJETAS DEL CIRCUITO */
-    .flow-row {
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-    }
-
-    .pocket-card {
-      flex: 1;
-      background: var(--surface);
-      border-radius: 20px;
-      padding: 16px 18px;
-      box-shadow: var(--shadow-md);
-      border: 1px solid rgba(255, 255, 255, 0.95);
       position: relative;
       overflow: hidden;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      min-height: 92px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      transition: transform 0.2s ease;
     }
 
-    .pocket-card:hover {
+    .wallet-card:hover {
       transform: translateY(-3px);
-      box-shadow: var(--shadow-lg);
     }
 
-    /* Barra superior de color por categoría */
-    .pocket-card::before {
+    .wallet-card::after {
       content: "";
       position: absolute;
-      top: 0;
+      bottom: 0;
       left: 0;
       right: 0;
       height: 4px;
     }
-    .accent-gold::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
-    .accent-blue::before { background: linear-gradient(90deg, #0284c7, #38bdf8); }
-    .accent-green::before { background: linear-gradient(90deg, #059669, #34d399); }
-    .accent-purple::before { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
-    .accent-orange::before { background: linear-gradient(90deg, #ea580c, #fb923c); }
-    .accent-red::before { background: linear-gradient(90deg, #dc2626, #f87171); }
 
-    .pocket-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .w-gold::after { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .w-blue::after { background: linear-gradient(90deg, #1d63b8, #38bdf8); }
+    .w-green::after { background: linear-gradient(90deg, #059669, #34d399); }
+
+    .wallet-info small {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-gray);
       margin-bottom: 6px;
     }
 
-    .pocket-title {
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    .pocket-badge {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: #f1f5f9;
-      color: var(--navy-800);
-    }
-
-    .pocket-val {
-      font-size: 21px;
+    .wallet-amount {
+      font-size: 18px;
       font-weight: 900;
-      color: var(--navy-950);
+      color: var(--navy-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.4px;
     }
 
-    /* CONECTORES DE FLUJO (FLECHAS PREMIUM) */
-    .flow-node {
-      width: 34px;
-      height: 34px;
+    .coin-dot {
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
-      background: linear-gradient(145deg, var(--navy-800), var(--navy-950));
-      color: #fbbf24;
+      background: #fef3c7;
+      color: #d97706;
       display: grid;
       place-items: center;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .wallet-icon-right {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #f0f7ff;
+      display: grid;
+      place-items: center;
+      color: #1d63b8;
+    }
+
+    /* FILA MEDIA: TARJETA DISTRIBUCIÓN SEMANAL + TARJETA CENTRAL CON ENGRANAJE */
+    .middle-cards-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .flow-summary-card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .flow-summary-top {
+      padding: 18px 22px 14px;
+    }
+
+    .flow-summary-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .flow-summary-header h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy-dark);
+    }
+
+    .flow-summary-header span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-gray);
+    }
+
+    .flow-pills-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .mini-stat {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .mini-stat span {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-gray);
+      text-transform: uppercase;
+    }
+
+    .mini-stat strong {
       font-size: 14px;
       font-weight: 900;
-      flex-shrink: 0;
-      box-shadow: 0 6px 14px rgba(7, 19, 36, 0.22), 0 0 0 3px rgba(255, 255, 255, 0.6);
+      color: var(--navy-dark);
     }
 
-    .flow-drop {
+    /* Franja inferior dorada con indicadores circulares (como los 7 días de GoArbit) */
+    .flow-summary-bottom {
+      background: linear-gradient(90deg, #f3b722, #e5a312);
+      padding: 12px 22px;
       display: flex;
-      justify-content: flex-end;
-      padding-right: 92px;
-      margin: -4px 0;
+      align-items: center;
+      justify-content: space-between;
+      color: #ffffff;
     }
 
-    /* COLUMNA DERECHA: BOTONES DE ACCIÓN 3D */
-    .col-right {
+    .flow-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .flow-dots i {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.75);
+      display: inline-block;
+    }
+
+    .flow-dots i.done {
+      background: #0b2447;
+    }
+
+    /* Tarjeta de Acción Rápida con Engranaje */
+    .action-hub-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .gear-emblem {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .hub-btn-group {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .btn-navy-pill {
+      flex: 1;
+      background: var(--navy-dark);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-navy-pill:hover {
+      background: var(--blue-accent);
+    }
+
+    .btn-navy-pill.red {
+      background: #b91c1c;
+    }
+
+    /* ================= COLUMNA DERECHA (PANELES LATERALES APILADOS) ================= */
+    .right-column {
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
 
-    .action-btn {
-      flex: 1;
-      border: none;
-      border-radius: 24px;
-      color: #ffffff;
-      cursor: pointer;
+    .side-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease;
+    }
+
+    .side-card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Tarjeta Principal Derecha (Estilo $1,300 DAI / Nuevo Alquiler) */
+    .side-hero {
+      text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 16px;
-      position: relative;
-      overflow: hidden;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      gap: 12px;
     }
 
-    .action-btn .circle-plus {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.2);
+    .side-hero-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #eff6ff;
+      color: #1d63b8;
       display: grid;
       place-items: center;
-      font-size: 22px;
-      font-weight: 900;
-      backdrop-filter: blur(4px);
+      font-size: 24px;
     }
 
-    .action-btn .btn-label {
-      font-size: 15px;
+    .side-hero-amount {
+      font-size: 24px;
       font-weight: 900;
-      letter-spacing: 0.8px;
+      color: var(--navy-dark);
+      font-variant-numeric: tabular-nums;
     }
 
-    .action-btn .btn-hint {
-      font-size: 10.5px;
-      opacity: 0.85;
+    .side-cta-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .btn-side-primary {
+      flex: 1;
+      background: var(--navy-dark);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(7, 25, 48, 0.25);
+      transition: 0.2s;
+    }
+
+    .btn-side-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.15);
+    }
+
+    .btn-side-primary.egreso {
+      background: #dc2626;
+      box-shadow: 0 6px 14px rgba(220, 38, 38, 0.25);
+    }
+
+    .side-divider {
+      width: 100%;
+      height: 1px;
+      background: #f1f5f9;
+      margin: 4px 0;
+    }
+
+    .side-footer-stat {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-gray);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Tarjetas laterales pequeñas (Nivel Ejecutivo / Puntos / Días restantes) */
+    .side-mini-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 20px;
+    }
+
+    .side-mini-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      color: #475569;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .side-mini-text strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy-dark);
+    }
+
+    .side-mini-text span {
+      font-size: 12px;
       font-weight: 600;
+      color: var(--text-gray);
     }
 
-    .btn-in-pro {
-      background: linear-gradient(155deg, var(--emerald-1) 0%, var(--emerald-2) 100%);
-      box-shadow: 0 14px 28px -6px rgba(4, 120, 87, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4);
-    }
-
-    .btn-out-pro {
-      background: linear-gradient(155deg, var(--crimson-1) 0%, var(--crimson-2) 100%);
-      box-shadow: 0 14px 28px -6px rgba(185, 28, 28, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4);
-    }
-
-    .action-btn:hover {
-      transform: translateY(-3px) scale(1.01);
-      filter: brightness(1.05);
-    }
-
-    .action-btn:active {
-      transform: translateY(1px) scale(0.99);
-    }
-
-    /* ================= FORMULARIO ESTILIZADO ================= */
-    .form-card {
-      background: var(--surface);
-      border-radius: 22px;
-      padding: 20px 24px;
-      margin-bottom: 22px;
-      box-shadow: var(--shadow-md);
-      border: 1px solid rgba(255, 255, 255, 0.95);
+    /* ================= FORMULARIO DE REGISTRO Y TABLA ================= */
+    .form-panel {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow-card);
+      margin-top: 20px;
     }
 
     .form-grid {
       display: grid;
-      grid-template-columns: 1fr 1.3fr 1.3fr 1.1fr 200px;
-      gap: 16px;
+      grid-template-columns: 1fr 1.3fr 1.3fr 1.1fr 190px;
+      gap: 14px;
       align-items: end;
     }
 
@@ -513,60 +786,50 @@
       display: block;
       font-size: 11px;
       font-weight: 800;
+      color: var(--text-gray);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-muted);
       margin-bottom: 6px;
     }
 
     .field input, .field select {
       width: 100%;
-      padding: 11px 14px;
-      border-radius: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
       border: 1.5px solid #e2e8f0;
       background: #f8fafc;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
-      color: var(--navy-900);
+      color: var(--navy-dark);
       outline: none;
-      transition: all 0.2s;
     }
 
     .field input:focus, .field select:focus {
+      border-color: var(--blue-accent);
       background: #ffffff;
-      border-color: var(--navy-800);
-      box-shadow: 0 0 0 4px rgba(19, 44, 78, 0.08);
     }
 
-    .submit-pro {
-      height: 44px;
+    .btn-registrar {
+      height: 41px;
       border: none;
-      border-radius: 12px;
+      border-radius: 999px;
+      background: var(--navy-dark);
       color: #ffffff;
-      font-size: 14px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
-      transition: all 0.2s;
-      box-shadow: 0 8px 18px -4px rgba(185, 28, 28, 0.4);
+      transition: 0.2s;
     }
 
-    .submit-pro:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.06);
+    .btn-registrar:hover {
+      background: var(--blue-accent);
     }
 
-    .submit-pro:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    /* ================= TABLA MODERNA ================= */
-    .table-card {
-      background: var(--surface);
-      border-radius: 22px;
+    .table-panel {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: var(--shadow-card);
+      margin-top: 20px;
       overflow: hidden;
-      box-shadow: var(--shadow-md);
-      border: 1px solid rgba(255, 255, 255, 0.95);
     }
 
     .table-scroll {
@@ -580,465 +843,570 @@
     }
 
     thead {
-      background: linear-gradient(90deg, var(--navy-950), var(--navy-800));
+      background: var(--navy-dark);
       color: #ffffff;
     }
 
     th {
-      padding: 15px 18px;
+      padding: 14px 18px;
       font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.6px;
       color: #cbd5e1;
     }
 
     td {
-      padding: 14px 18px;
-      font-size: 13.5px;
+      padding: 13px 18px;
+      font-size: 13px;
       font-weight: 700;
       border-bottom: 1px solid #f1f5f9;
-      color: var(--navy-900);
-      font-variant-numeric: tabular-nums;
+      color: var(--navy-dark);
     }
 
-    tbody tr {
-      transition: background 0.15s;
-    }
-
-    tbody tr:hover {
+    tr:hover td {
       background: #f8fafc;
     }
 
-    .chip-tipo {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 11.5px;
-      font-weight: 800;
-    }
-    .chip-in { background: #dcfce7; color: #15803d; }
-    .chip-out { background: #fee2e2; color: #b91c1c; }
+    .badge-in { background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .badge-out { background: #fee2e2; color: #b91c1c; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .txt-pos { color: #16a34a; font-weight: 900; }
+    .txt-neg { color: #dc2626; font-weight: 900; }
+    .txt-pea { color: #d97706; }
 
-    .chip-bolsillo {
-      background: #f1f5f9;
-      color: #334155;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .val-pos { color: #16a34a; font-weight: 900; }
-    .val-neg { color: #dc2626; font-weight: 900; }
-    .val-peaje { color: #d97706; font-weight: 700; }
-
-    .btn-trash {
+    .btn-del {
       background: #fee2e2;
       color: #dc2626;
       border: none;
-      width: 32px;
-      height: 32px;
+      padding: 5px 10px;
       border-radius: 8px;
       cursor: pointer;
       font-weight: 800;
-      transition: 0.15s;
+      font-size: 11px;
     }
-    .btn-trash:hover { background: #fecaca; }
 
-    /* ================= RESPONSIVE ================= */
-    @media (max-width: 1080px) {
-      .bucle-master { grid-template-columns: 1fr; }
-      .col-left, .col-right { flex-direction: row; }
+    @media (max-width: 1100px) {
+      .main-layout { grid-template-columns: 1fr; }
+      .icon-dock { grid-template-columns: repeat(4, 1fr); }
+      .wallets-grid, .middle-cards-grid { grid-template-columns: 1fr; }
       .form-grid { grid-template-columns: 1fr 1fr; }
-      .submit-pro { grid-column: span 2; }
-    }
-
-    @media (max-width: 720px) {
-      body { padding: 14px; }
-      .col-left, .col-right { flex-direction: column; }
-      .flow-row { flex-direction: column; }
-      .flow-node { transform: rotate(90deg); }
-      .flow-drop { justify-content: center; padding-right: 0; }
-      .nav-dock { grid-template-columns: repeat(3, 1fr); }
-      .form-grid { grid-template-columns: 1fr; }
-      .submit-pro { grid-column: span 1; }
     }
   </style>
 </head>
 <body>
 
-<div class="app-wrapper">
-  <!-- HEADER -->
-  <header>
-    <div class="brand">
-      <div class="logo-badge">∞</div>
-      <div>
-        <div class="brand-title">BUCLE<span>INFINITO</span></div>
-        <div class="brand-sub">Arquitectura de Flujo Financiero</div>
-      </div>
-    </div>
+  <!-- MARCAS DE AGUA HEXAGONALES EN EL FONDO -->
+  <div class="watermark-layer">
+    <div class="hex-coin"><span class="hex-symbol">₿</span></div>
+    <div class="hex-coin"><span class="hex-symbol">Đ</span></div>
+  </div>
 
-    <div class="header-pills">
-      <div class="pill pill-status">
-        <span class="dot-pulse" id="statusDot"></span>
-        <span id="statusText">Sincronizando...</span>
+  <div class="container">
+    <!-- BARRA SUPERIOR -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-hex">∞</div>
+        <div class="brand-name">BUCLE<span>INFINITO</span></div>
       </div>
-      <div class="pill pill-user">🇨🇴 Edwin Alexander</div>
-    </div>
-  </header>
 
-  <!-- DIAGRAMA MAESTRO EN BUCLE -->
-  <section class="bucle-master">
-    <!-- IZQUIERDA -->
-    <div class="col-left">
-      <div class="date-card">
-        <label for="filtroMes">Periodo Activo</label>
+      <div class="top-search-bar">
+        <span>Periodo:</span>
         <input type="month" id="filtroMes" onchange="render()">
       </div>
 
-      <div class="income-hero">
-        <div class="income-tag">⚡ ENTRADA BRUTA</div>
-        <div class="income-amount-wrap">
-          <span class="income-currency">COP $</span>
-          <div class="income-value" id="vIngresos">0</div>
+      <div class="ticker-group">
+        <div class="ticker-pill">
+          <div class="ticker-icon" style="background:#f59e0b;">1%</div>
+          <span id="topPeaje1">$0</span>
         </div>
-        <div class="income-footer">Base del circuito mensual</div>
+        <div class="ticker-pill white">
+          <div class="ticker-icon" style="background:#10b981;">9%</div>
+          <span id="topPeaje9">$0</span>
+        </div>
+        <div class="ticker-pill white" id="statusPill">
+          <span style="color:#10b981;">●</span>
+          <span id="statusText">Google Sheets</span>
+        </div>
       </div>
+
+      <div class="user-profile">
+        <span>🇨🇴 Edwin Alexander</span>
+        <div class="user-avatar">EA</div>
+      </div>
+    </header>
+
+    <!-- LAYOUT PRINCIPAL DE 2 COLUMNAS -->
+    <div class="main-layout">
+      
+      <!-- COLUMNA IZQUIERDA (DOCK + BANNER OSCURO + 3 MONEDEROS + RESUMEN) -->
+      <div class="left-column">
+        
+        <!-- DOCK DE 8 ICONOS CUADRADOS -->
+        <div class="icon-dock">
+          <button class="dock-btn active" onclick="setVista('tablero', this)">
+            <div class="dock-box">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </div>
+            <span class="dock-label">Tablero</span>
+          </button>
+
+          <button class="dock-btn" onclick="setForm('Ingreso'); activarDock(this)">
+            <div class="dock-box">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+            </div>
+            <span class="dock-label">Depósito</span>
+          </button>
+
+          <button class="dock-btn" onclick="setForm('Egreso'); activarDock(this)">
+            <div class="dock-box">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
+            </div>
+            <span class="dock-label">Gastos</span>
+          </button>
+
+          <button class="dock-btn" onclick="setFiltro('Inversión', this)">
+            <div class="dock-box">
+              <svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            </div>
+            <span class="dock-label">Inversión</span>
+          </button>
+
+          <button class="dock-btn" onclick="setFiltro('Deuda', this)">
+            <div class="dock-box">
+              <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <span class="dock-label">Deudas</span>
+          </button>
+
+          <button class="dock-btn" onclick="setFiltro('Bóveda', this)">
+            <div class="dock-box">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+            </div>
+            <span class="dock-label">Bóveda 1%</span>
+          </button>
+
+          <button class="dock-btn" onclick="setVista('editar', this)">
+            <div class="dock-box">
+              <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </div>
+            <span class="dock-label">Editar</span>
+          </button>
+
+          <button class="dock-btn" onclick="exportarCSV()">
+            <div class="dock-box">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
+            <span class="dock-label">Exportar</span>
+          </button>
+        </div>
+
+        <!-- BANNER HERO OSCURO (ESTILO GOARBIT CENTRAL) -->
+        <div class="hero-banner">
+          <div class="hero-left-info">
+            <div class="ring-wrapper">
+              <svg viewBox="0 0 76 76">
+                <circle class="ring-bg" cx="38" cy="38" r="32"></circle>
+                <circle class="ring-progress" id="ringBar" cx="38" cy="38" r="32"></circle>
+              </svg>
+              <span class="ring-text" id="ringPct">90%</span>
+            </div>
+
+            <div class="hero-figures">
+              <div class="hero-sub-figure">
+                <span>⚡ Entrada Bruta del Mes:</span>
+                <strong id="heroBruto">$0</strong>
+              </div>
+              <div class="hero-main-figure">
+                <span id="heroNeto">$0</span>
+                <small>EFECTIVO DISPONIBLE</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-right-stat">
+            <div class="hero-growth">
+              <span>↑</span>
+              <span id="heroRetencion">10%</span>
+            </div>
+            <div class="hero-growth-label">Ahorro automático (1% + 9%)</div>
+          </div>
+        </div>
+
+        <!-- 3 MONEDEROS PRINCIPALES CON BARRA INFERIOR DE COLOR -->
+        <div class="wallets-grid">
+          <div class="wallet-card w-gold">
+            <div class="wallet-info">
+              <small>Bóveda Vitalicia 1%</small>
+              <div class="wallet-amount">
+                <span class="coin-dot">1%</span>
+                <span id="wBoveda">$0</span>
+              </div>
+            </div>
+            <div class="wallet-icon-right">🔒</div>
+          </div>
+
+          <div class="wallet-card w-blue">
+            <div class="wallet-info">
+              <small>Fondo Emergencia / Inv. 9%</small>
+              <div class="wallet-amount">
+                <span class="coin-dot" style="background:#dbeafe; color:#1d63b8;">9%</span>
+                <span id="wFondo9">$0</span>
+              </div>
+            </div>
+            <div class="wallet-icon-right">🛡️</div>
+          </div>
+
+          <div class="wallet-card w-green">
+            <div class="wallet-info">
+              <small>Efectivo Libre (90%)</small>
+              <div class="wallet-amount">
+                <span class="coin-dot" style="background:#dcfce7; color:#15803d;">$</span>
+                <span id="wEfectivo">$0</span>
+              </div>
+            </div>
+            <div class="wallet-icon-right">👛</div>
+          </div>
+        </div>
+
+        <!-- FILA MEDIA: DISTRIBUCIÓN DEL BUCLE + CENTRO DE CONTROL -->
+        <div class="middle-cards-grid">
+          <div class="flow-summary-card">
+            <div class="flow-summary-top">
+              <div class="flow-summary-header">
+                <h3>Distribución del Bucle</h3>
+                <span id="labelPeriodo">Mes en curso</span>
+              </div>
+              <div class="flow-pills-row">
+                <div class="mini-stat">
+                  <span>Gastos Básicos</span>
+                  <strong id="mGastos">$0</strong>
+                </div>
+                <div class="mini-stat">
+                  <span>Pago Deudas</span>
+                  <strong id="mDeudas">$0</strong>
+                </div>
+                <div class="mini-stat">
+                  <span>Inversión</span>
+                  <strong id="mInversion">$0</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="flow-summary-bottom">
+              <div>
+                <div style="font-size:11px; font-weight:800; opacity:0.9;">Ciclo de Peajes Activo</div>
+                <div style="font-size:13px; font-weight:900;" id="totalMovsTexto">0 movimientos</div>
+              </div>
+              <div class="flow-dots">
+                <i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-hub-card">
+            <div class="gear-emblem">⚙️</div>
+            <div style="font-size:14px; font-weight:900; color:var(--navy-dark);">Operación Rápida</div>
+            <div class="hub-btn-group">
+              <button class="btn-navy-pill" onclick="setForm('Ingreso')">+ INGRESO</button>
+              <button class="btn-navy-pill red" onclick="setForm('Egreso')">− EGRESO</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- COLUMNA DERECHA (ESTILO PANELES APILADOS DE GOARBIT) -->
+      <aside class="right-column">
+        <div class="side-card side-hero">
+          <div class="side-hero-icon">💎</div>
+          <div class="side-hero-amount" id="sideTotalAhorro">$0</div>
+          <div style="font-size:11px; font-weight:700; color:var(--text-gray); margin-top:-8px;">Capital Protegido (1% + 9%)</div>
+          
+          <div class="side-cta-row">
+            <button class="btn-side-primary" onclick="setForm('Ingreso')">NUEVO INGRESO</button>
+            <button class="btn-side-primary egreso" onclick="setForm('Egreso')">NUEVO GASTO</button>
+          </div>
+
+          <div class="side-divider"></div>
+          <div class="side-footer-stat">
+            <span>📋</span>
+            <span id="sideConteo">0 Registros activos</span>
+          </div>
+        </div>
+
+        <div class="side-card side-mini-card">
+          <div class="side-mini-icon">🎯</div>
+          <div class="side-mini-text">
+            <strong>Regla 1% + 9%</strong>
+            <span>Peaje automático activo</span>
+          </div>
+        </div>
+
+        <div class="side-card side-mini-card">
+          <div class="side-mini-icon" style="background:#dbeafe; color:#1d63b8;">🎁</div>
+          <div class="side-mini-text">
+            <strong id="sidePeajeMes">$0</strong>
+            <span>Acumulado en peajes</span>
+          </div>
+        </div>
+
+        <div class="side-card side-mini-card">
+          <div class="side-mini-icon" style="background:#fef3c7; color:#d97706;">📅</div>
+          <div class="side-mini-text">
+            <strong id="sideDiasMes">30 Días</strong>
+            <span>Control mensual continuo</span>
+          </div>
+        </div>
+      </aside>
+
     </div>
 
-    <!-- CENTRO: DOCK + FLUJO BIDIRECCIONAL -->
-    <div class="col-center">
-      <nav class="nav-dock">
-        <button class="nav-item active" onclick="setVista('tablero', this)"><span class="ico">🎛️</span>Tablero</button>
-        <button class="nav-item" onclick="setVista('editar', this)"><span class="ico">✏️</span>Editar</button>
-        <button class="nav-item" onclick="setFiltro('Inversión', this)"><span class="ico">📈</span>Inversiones</button>
-        <button class="nav-item" onclick="setFiltro('Deuda', this)"><span class="ico">💳</span>Deudas</button>
-        <button class="nav-item" onclick="setFiltro('Bóveda', this)"><span class="ico">🏆</span>Metas</button>
-        <button class="nav-item" onclick="exportarCSV()"><span class="ico">📥</span>Exportar</button>
-      </nav>
-
-      <!-- FILA SUPERIOR: DISTRIBUCIÓN AUTOMÁTICA -->
-      <div class="flow-row">
-        <div class="flow-node" title="1% Automático">➔</div>
-        <div class="pocket-card accent-gold">
-          <div class="pocket-head">
-            <span class="pocket-title">Bóveda Vitalicia</span>
-            <span class="pocket-badge">1%</span>
-          </div>
-          <div class="pocket-val" id="vBoveda">$ 0</div>
+    <!-- FORMULARIO DE REGISTRO -->
+    <section class="form-panel">
+      <form class="form-grid" onsubmit="guardar(event)">
+        <div class="field">
+          <label for="fFecha">Fecha</label>
+          <input type="date" id="fFecha" required>
         </div>
 
-        <div class="flow-node" title="9% Automático">➔</div>
-        <div class="pocket-card accent-blue">
-          <div class="pocket-head">
-            <span class="pocket-title">Fondo Emerg / Inv</span>
-            <span class="pocket-badge">9%</span>
-          </div>
-          <div class="pocket-val" id="vFondo9">$ 0</div>
+        <div class="field">
+          <label id="lCat" for="fCat">Categoría de Gasto</label>
+          <select id="fCat" required></select>
         </div>
 
-        <div class="flow-node" title="90% Disponible">➔</div>
-        <div class="pocket-card accent-green">
-          <div class="pocket-head">
-            <span class="pocket-title">Efectivo Disponible</span>
-            <span class="pocket-badge">90%</span>
-          </div>
-          <div class="pocket-val" id="vEfectivo">$ 0</div>
-        </div>
-      </div>
-
-      <!-- CONECTOR VERTICAL DE RETORNO -->
-      <div class="flow-drop">
-        <div class="flow-node" title="Distribución de salida">⬇</div>
-      </div>
-
-      <!-- FILA INFERIOR: RETORNO Y EJECUCIÓN -->
-      <div class="flow-row">
-        <div class="flow-node" title="Cierra el bucle">⬅</div>
-        <div class="pocket-card accent-purple">
-          <div class="pocket-head">
-            <span class="pocket-title">Inversión</span>
-            <span class="pocket-badge">ACTIVOS</span>
-          </div>
-          <div class="pocket-val" id="vInversion">$ 0</div>
+        <div class="field" id="gBolsillo">
+          <label for="fBolsillo">Descontar de</label>
+          <select id="fBolsillo">
+            <option value="Efectivo Libre">Efectivo Libre (90%)</option>
+            <option value="Fondo 9%">Fondo 9% (Inv / Emerg)</option>
+            <option value="Bóveda 1%">Bóveda Vitalicia 1%</option>
+          </select>
         </div>
 
-        <div class="flow-node">⬅</div>
-        <div class="pocket-card accent-orange">
-          <div class="pocket-head">
-            <span class="pocket-title">Pago de Deudas</span>
-            <span class="pocket-badge">PASIVOS</span>
-          </div>
-          <div class="pocket-val" id="vDeudas">$ 0</div>
+        <div class="field">
+          <label id="lVal" for="fVal">Valor ($)</label>
+          <input type="number" id="fVal" placeholder="Ej: 15000" min="1" step="any" required>
         </div>
 
-        <div class="flow-node">⬅</div>
-        <div class="pocket-card accent-red">
-          <div class="pocket-head">
-            <span class="pocket-title">Gastos Básicos</span>
-            <span class="pocket-badge">VIDA</span>
-          </div>
-          <div class="pocket-val" id="vGastos">$ 0</div>
-        </div>
+        <button type="submit" id="btnSave" class="btn-registrar">REGISTRAR EGRESO</button>
+      </form>
+    </section>
+
+    <!-- TABLA DE MOVIMIENTOS -->
+    <section class="table-panel">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#ID</th>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Categoría</th>
+              <th>1% Peaje</th>
+              <th>9% Peaje</th>
+              <th>Monto Neto</th>
+              <th>Bolsillo</th>
+              <th class="col-ed" style="display:none;">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr><td colspan="8" style="text-align:center; padding:24px; color:#64748b;">Sincronizando con Google Sheets...</td></tr>
+          </tbody>
+        </table>
       </div>
-    </div>
+    </section>
+  </div>
 
-    <!-- DERECHA: BOTONES DE ACCIÓN -->
-    <div class="col-right">
-      <button class="action-btn btn-in-pro" onclick="setForm('Ingreso')">
-        <div class="circle-plus">+</div>
-        <div class="btn-label">INGRESO</div>
-        <div class="btn-hint">Aplica peaje 1% y 9%</div>
-      </button>
+  <script>
+    // 👇 PEGA AQUÍ LA URL DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT (/exec)
+    const API_URL = "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT";
 
-      <button class="action-btn btn-out-pro" onclick="setForm('Egreso')">
-        <div class="circle-plus">−</div>
-        <div class="btn-label">EGRESO</div>
-        <div class="btn-hint">Descontar de bolsillo</div>
-      </button>
-    </div>
-  </section>
+    let datos = [], tipo = "Egreso", editar = false, filtroCat = "";
+    const catIn = ["Moto", "Salario / Trabajo", "Ganancias de Trading", "Ventas / Extras", "Otro Ingreso"];
+    const catOut = ["Comida / Gustos", "Gasolina", "Emergencia Médica / Hogar", "Pago de Deudas", "Inversión", "Otro Gasto"];
 
-  <!-- FORMULARIO DE REGISTRO -->
-  <section class="form-card">
-    <form class="form-grid" onsubmit="guardar(event)">
-      <div class="field">
-        <label for="fFecha">Fecha</label>
-        <input type="date" id="fFecha" required>
-      </div>
-
-      <div class="field">
-        <label id="lCat" for="fCat">Categoría de Gasto</label>
-        <select id="fCat" required></select>
-      </div>
-
-      <div class="field" id="gBolsillo">
-        <label for="fBolsillo">Descontar de</label>
-        <select id="fBolsillo">
-          <option value="Efectivo Libre">Efectivo Libre (90%)</option>
-          <option value="Fondo 9%">Fondo 9% (Inv / Emerg)</option>
-          <option value="Bóveda 1%">Bóveda Vitalicia 1%</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label id="lVal" for="fVal">Valor ($)</label>
-        <input type="number" id="fVal" placeholder="Ej: 15000" min="1" step="any" required>
-      </div>
-
-      <button type="submit" id="btnSave" class="submit-pro" style="background: linear-gradient(135deg, #ef4444, #b91c1c);">
-        Registrar Egreso
-      </button>
-    </form>
-  </section>
-
-  <!-- TABLA DE MOVIMIENTOS -->
-  <section class="table-card">
-    <div class="table-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>#ID</th>
-            <th>Fecha</th>
-            <th>Tipo</th>
-            <th>Categoría</th>
-            <th>1% Peaje</th>
-            <th>9% Peaje</th>
-            <th>Monto Neto</th>
-            <th>Bolsillo</th>
-            <th class="col-ed" style="display:none;">Acción</th>
-          </tr>
-        </thead>
-        <tbody id="tbody">
-          <tr><td colspan="8" style="text-align:center; padding:28px; color:#64748b;">Conectando con Google Sheets...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-</div>
-
-<script>
-  // 👇 PEGA AQUÍ LA URL DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT (/exec)
-  const API_URL = "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT";
-
-  let datos = [], tipo = "Egreso", editar = false, filtroCat = "";
-  const catIn = ["Moto", "Salario / Trabajo", "Ganancias de Trading", "Ventas / Extras", "Otro Ingreso"];
-  const catOut = ["Comida / Gustos", "Gasolina", "Emergencia Médica / Hogar", "Pago de Deudas", "Inversión", "Otro Gasto"];
-
-  window.onload = () => {
-    const hoy = new Date().toISOString().split("T")[0];
-    document.getElementById("fFecha").value = hoy;
-    document.getElementById("filtroMes").value = hoy.slice(0, 7);
-    setForm("Egreso");
-    cargar();
-  };
-
-  function setForm(t) {
-    tipo = t;
-    const sel = document.getElementById("fCat");
-    sel.innerHTML = (t === "Ingreso" ? catIn : catOut).map(c => `<option value="${c}">${c}</option>`).join("");
-    document.getElementById("lCat").textContent = t === "Ingreso" ? "Fuente de Ingreso" : "Categoría de Gasto";
-    document.getElementById("lVal").textContent = t === "Ingreso" ? "Monto Bruto ($)" : "Valor del Gasto ($)";
-    document.getElementById("gBolsillo").style.visibility = t === "Ingreso" ? "hidden" : "visible";
-    
-    const btn = document.getElementById("btnSave");
-    btn.textContent = t === "Ingreso" ? "Registrar Ingreso" : "Registrar Egreso";
-    btn.style.background = t === "Ingreso" 
-      ? "linear-gradient(135deg, #10b981, #047857)" 
-      : "linear-gradient(135deg, #ef4444, #b91c1c)";
-    btn.style.boxShadow = t === "Ingreso"
-      ? "0 8px 18px -4px rgba(4, 120, 87, 0.4)"
-      : "0 8px 18px -4px rgba(185, 28, 28, 0.4)";
-  }
-
-  async function cargar() {
-    const dot = document.getElementById("statusDot");
-    const txt = document.getElementById("statusText");
-    if (API_URL.includes("PEGA_AQUI")) {
-      dot.style.background = "#f59e0b";
-      txt.textContent = "Falta URL de Script";
-      return;
-    }
-    try {
-      const res = await fetch(API_URL);
-      datos = await res.json();
-      dot.style.background = "#10b981";
-      txt.textContent = "Google Sheets Activo";
-      render();
-    } catch (e) {
-      dot.style.background = "#ef4444";
-      txt.textContent = "Error de conexión";
-    }
-  }
-
-  const fmt = n => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString("es-CO");
-
-  function getMes(f) {
-    const s = String(f || "");
-    if (s.includes("/")) {
-      const p = s.split("/");
-      return `${p[2].slice(0,4)}-${p[1].padStart(2,"0")}`;
-    }
-    return s.slice(0, 7);
-  }
-
-  function render() {
-    const mes = document.getElementById("filtroMes").value;
-    const lista = datos.filter(m => !mes || getMes(m.Fecha) === mes);
-
-    let ing = 0, b1 = 0, f9 = 0, efec = 0, gas = 0, deu = 0, inv = 0;
-
-    lista.forEach(m => {
-      const br = Number(m.Bruto) || 0;
-      const p1 = Math.abs(Number(m.Peaje_1) || 0);
-      const p9 = Math.abs(Number(m.Peaje_9) || 0);
-      const nt = Number(m.Monto_Neto) || 0;
-      const bol = (m.Bolsillo || "").toLowerCase();
-      const cat = (m.Categoría || "").toLowerCase();
-
-      if (m.Tipo === "Ingreso") {
-        ing += br;
-        b1 += p1;
-        f9 += p9;
-        efec += nt;
-      } else if (m.Tipo === "Egreso") {
-        const g = Math.abs(nt);
-        if (bol.includes("9%")) f9 -= g;
-        else if (bol.includes("1%")) b1 -= g;
-        else efec -= g;
-
-        if (cat.includes("deuda")) deu += g;
-        else if (cat.includes("invers")) inv += g;
-        else gas += g;
-      }
-    });
-
-    document.getElementById("vIngresos").textContent = Math.round(ing).toLocaleString("es-CO");
-    document.getElementById("vBoveda").textContent = fmt(b1);
-    document.getElementById("vFondo9").textContent = fmt(f9);
-    document.getElementById("vEfectivo").textContent = fmt(efec);
-    document.getElementById("vGastos").textContent = fmt(gas);
-    document.getElementById("vDeudas").textContent = fmt(deu);
-    document.getElementById("vInversion").textContent = fmt(inv);
-
-    const vis = filtroCat ? lista.filter(m => (m.Categoría + m.Bolsillo).toLowerCase().includes(filtroCat.toLowerCase())) : lista;
-    document.getElementById("tbody").innerHTML = vis.length ? vis.map((m, i) => `
-      <tr>
-        <td style="color:#64748b;">#${i}</td>
-        <td>${m.Fecha}</td>
-        <td><span class="chip-tipo ${m.Tipo === 'Ingreso' ? 'chip-in' : 'chip-out'}">${m.Tipo}</span></td>
-        <td>${m.Categoría}</td>
-        <td class="val-peaje">${fmt(m.Peaje_1)}</td>
-        <td class="val-peaje">${fmt(m.Peaje_9)}</td>
-        <td class="${m.Tipo === 'Ingreso' ? 'val-pos' : 'val-neg'}">${m.Tipo === 'Ingreso' ? '+' : ''}${fmt(m.Monto_Neto)}</td>
-        <td><span class="chip-bolsillo">${m.Bolsillo}</span></td>
-        <td class="col-ed" style="display:${editar ? 'table-cell' : 'none'};">
-          <button class="btn-trash" onclick="borrar(${m._row})" title="Eliminar">🗑</button>
-        </td>
-      </tr>`).join("") : `<tr><td colspan="9" style="text-align:center; padding:28px; color:#64748b;">No hay registros en este periodo.</td></tr>`;
-  }
-
-  async function guardar(e) {
-    e.preventDefault();
-    const btn = document.getElementById("btnSave");
-    btn.disabled = true;
-    btn.textContent = "Guardando...";
-
-    const [y, m, d] = document.getElementById("fFecha").value.split("-");
-    const val = Number(document.getElementById("fVal").value);
-    const p1 = tipo === "Ingreso" ? -Math.round(val * 0.01) : 0;
-    const p9 = tipo === "Ingreso" ? -Math.round(val * 0.09) : 0;
-
-    const row = {
-      Fecha: `${d}/${m}/${y}`,
-      Tipo: tipo,
-      Categoría: document.getElementById("fCat").value,
-      Bruto: val,
-      Peaje_1: p1,
-      Peaje_9: p9,
-      Monto_Neto: tipo === "Ingreso" ? (val + p1 + p9) : -val,
-      Bolsillo: tipo === "Ingreso" ? "Efectivo Libre" : document.getElementById("fBolsillo").value
+    window.onload = () => {
+      const hoy = new Date().toISOString().split("T")[0];
+      document.getElementById("fFecha").value = hoy;
+      document.getElementById("filtroMes").value = hoy.slice(0, 7);
+      setForm("Egreso");
+      cargar();
     };
 
-    await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "add", row }) });
-    document.getElementById("fVal").value = "";
-    btn.disabled = false;
-    setForm(tipo);
-    cargar();
-  }
+    function activarDock(btn) {
+      document.querySelectorAll(".dock-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
 
-  async function borrar(rowNum) {
-    if (!confirm("¿Eliminar este registro permanentemente?")) return;
-    await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "delete", rowNum }) });
-    cargar();
-  }
+    function setForm(t) {
+      tipo = t;
+      const sel = document.getElementById("fCat");
+      sel.innerHTML = (t === "Ingreso" ? catIn : catOut).map(c => `<option value="${c}">${c}</option>`).join("");
+      document.getElementById("lCat").textContent = t === "Ingreso" ? "Fuente de Ingreso" : "Categoría de Gasto";
+      document.getElementById("lVal").textContent = t === "Ingreso" ? "Monto Bruto ($)" : "Valor del Gasto ($)";
+      document.getElementById("gBolsillo").style.visibility = t === "Ingreso" ? "hidden" : "visible";
+      const btn = document.getElementById("btnSave");
+      btn.textContent = t === "Ingreso" ? "REGISTRAR INGRESO" : "REGISTRAR EGRESO";
+      btn.style.background = t === "Ingreso" ? "#0b2447" : "#dc2626";
+    }
 
-  function setVista(v, el) {
-    document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
-    el.classList.add("active");
-    filtroCat = "";
-    editar = (v === "editar");
-    document.querySelectorAll(".col-ed").forEach(c => c.style.display = editar ? "table-cell" : "none");
-    render();
-  }
+    async function cargar() {
+      const txt = document.getElementById("statusText");
+      if (API_URL.includes("PEGA_AQUI")) {
+        txt.textContent = "Falta URL Script";
+        return;
+      }
+      try {
+        const res = await fetch(API_URL);
+        datos = await res.json();
+        txt.textContent = "Google Sheets";
+        render();
+      } catch (e) {
+        txt.textContent = "Error conexión";
+      }
+    }
 
-  function setFiltro(c, el) {
-    document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
-    el.classList.add("active");
-    editar = false;
-    filtroCat = c;
-    render();
-  }
+    const fmt = n => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString("es-CO");
 
-  function exportarCSV() {
-    const csv = "Fecha,Tipo,Categoria,Bruto,Peaje_1,Peaje_9,Monto_Neto,Bolsillo\n" +
-      datos.map(m => `${m.Fecha},${m.Tipo},${m.Categoría},${m.Bruto},${m.Peaje_1},${m.Peaje_9},${m.Monto_Neto},${m.Bolsillo}`).join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    a.download = "BucleInfinito_Reporte.csv";
-    a.click();
-  }
-</script>
+    function getMes(f) {
+      const s = String(f || "");
+      if (s.includes("/")) {
+        const p = s.split("/");
+        return `${p[2].slice(0,4)}-${p[1].padStart(2,"0")}`;
+      }
+      return s.slice(0, 7);
+    }
+
+    function render() {
+      const mes = document.getElementById("filtroMes").value;
+      const lista = datos.filter(m => !mes || getMes(m.Fecha) === mes);
+
+      let ing = 0, b1 = 0, f9 = 0, efec = 0, gas = 0, deu = 0, inv = 0;
+
+      lista.forEach(m => {
+        const br = Number(m.Bruto) || 0;
+        const p1 = Math.abs(Number(m.Peaje_1) || 0);
+        const p9 = Math.abs(Number(m.Peaje_9) || 0);
+        const nt = Number(m.Monto_Neto) || 0;
+        const bol = (m.Bolsillo || "").toLowerCase();
+        const cat = (m.Categoría || "").toLowerCase();
+
+        if (m.Tipo === "Ingreso") {
+          ing += br; b1 += p1; f9 += p9; efec += nt;
+        } else if (m.Tipo === "Egreso") {
+          const g = Math.abs(nt);
+          if (bol.includes("9%")) f9 -= g;
+          else if (bol.includes("1%")) b1 -= g;
+          else efec -= g;
+
+          if (cat.includes("deuda")) deu += g;
+          else if (cat.includes("invers")) inv += g;
+          else gas += g;
+        }
+      });
+
+      const protegido = Math.max(0, b1) + Math.max(0, f9);
+      const pctDisponible = ing > 0 ? Math.max(0, Math.min(100, Math.round((efec / ing) * 100))) : 90;
+
+      // Actualizar Topbar
+      document.getElementById("topPeaje1").textContent = fmt(b1);
+      document.getElementById("topPeaje9").textContent = fmt(f9);
+
+      // Actualizar Hero Banner
+      document.getElementById("heroBruto").textContent = fmt(ing);
+      document.getElementById("heroNeto").textContent = fmt(efec);
+      document.getElementById("ringPct").textContent = pctDisponible + "%";
+      document.getElementById("ringBar").style.strokeDashoffset = 201 - (201 * pctDisponible) / 100;
+
+      // Actualizar 3 Monederos
+      document.getElementById("wBoveda").textContent = fmt(b1);
+      document.getElementById("wFondo9").textContent = fmt(f9);
+      document.getElementById("wEfectivo").textContent = fmt(efec);
+
+      // Actualizar Distribución
+      document.getElementById("mGastos").textContent = fmt(gas);
+      document.getElementById("mDeudas").textContent = fmt(deu);
+      document.getElementById("mInversion").textContent = fmt(inv);
+      document.getElementById("totalMovsTexto").textContent = `${lista.length} movimientos registrados`;
+
+      // Actualizar Columna Derecha
+      document.getElementById("sideTotalAhorro").textContent = fmt(protegido);
+      document.getElementById("sidePeajeMes").textContent = fmt(protegido);
+      document.getElementById("sideConteo").textContent = `${lista.length} Registros activos`;
+
+      // Tabla
+      const vis = filtroCat ? lista.filter(m => (m.Categoría + m.Bolsillo).toLowerCase().includes(filtroCat.toLowerCase())) : lista;
+      document.getElementById("tbody").innerHTML = vis.length ? vis.map((m, i) => `
+        <tr>
+          <td style="color:#64748b;">#${i}</td>
+          <td>${m.Fecha}</td>
+          <td><span class="${m.Tipo === 'Ingreso' ? 'badge-in' : 'badge-out'}">${m.Tipo}</span></td>
+          <td>${m.Categoría}</td>
+          <td class="txt-pea">${fmt(m.Peaje_1)}</td>
+          <td class="txt-pea">${fmt(m.Peaje_9)}</td>
+          <td class="${m.Tipo === 'Ingreso' ? 'txt-pos' : 'txt-neg'}">${m.Tipo === 'Ingreso' ? '+' : ''}${fmt(m.Monto_Neto)}</td>
+          <td>${m.Bolsillo}</td>
+          <td class="col-ed" style="display:${editar ? 'table-cell' : 'none'};">
+            <button class="btn-del" onclick="borrar(${m._row})">Eliminar</button>
+          </td>
+        </tr>`).join("") : `<tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">No hay movimientos registrados en este periodo.</td></tr>`;
+    }
+
+    async function guardar(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSave");
+      btn.disabled = true; btn.textContent = "GUARDANDO...";
+
+      const [y, m, d] = document.getElementById("fFecha").value.split("-");
+      const val = Number(document.getElementById("fVal").value);
+      const p1 = tipo === "Ingreso" ? -Math.round(val * 0.01) : 0;
+      const p9 = tipo === "Ingreso" ? -Math.round(val * 0.09) : 0;
+
+      const row = {
+        Fecha: `${d}/${m}/${y}`,
+        Tipo: tipo,
+        Categoría: document.getElementById("fCat").value,
+        Bruto: val,
+        Peaje_1: p1,
+        Peaje_9: p9,
+        Monto_Neto: tipo === "Ingreso" ? (val + p1 + p9) : -val,
+        Bolsillo: tipo === "Ingreso" ? "Efectivo Libre" : document.getElementById("fBolsillo").value
+      };
+
+      await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "add", row }) });
+      document.getElementById("fVal").value = "";
+      btn.disabled = false; setForm(tipo); cargar();
+    }
+
+    async function borrar(rowNum) {
+      if (!confirm("¿Eliminar este movimiento de Google Sheets?")) return;
+      await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "delete", rowNum }) });
+      cargar();
+    }
+
+    function setVista(v, el) {
+      activarDock(el);
+      filtroCat = "";
+      editar = (v === "editar");
+      document.querySelectorAll(".col-ed").forEach(c => c.style.display = editar ? "table-cell" : "none");
+      render();
+    }
+
+    function setFiltro(c, el) {
+      activarDock(el);
+      editar = false;
+      filtroCat = c;
+      render();
+    }
+
+    function exportarCSV() {
+      const csv = "Fecha,Tipo,Categoria,Bruto,Peaje_1,Peaje_9,Monto_Neto,Bolsillo\n" +
+        datos.map(m => `${m.Fecha},${m.Tipo},${m.Categoría},${m.Bruto},${m.Peaje_1},${m.Peaje_9},${m.Monto_Neto},${m.Bolsillo}`).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "BucleInfinito_Dashboard.csv";
+      a.click();
+    }
+  </script>
 </body>
 </html>

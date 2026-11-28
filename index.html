@@ -483,7 +483,7 @@
               </div>
             </div>
             <div class="dist-footer">
-              <div>Ciclo de Peajes Activo · <span id="vCountMes">0 movimientos en el mes</span></div>
+              <div>Ciclo de Peajes Activo · <span id="vCountMes">0 movimientos registrados</span></div>
               <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
             </div>
           </div>
@@ -498,8 +498,8 @@
                 <circle id="segAhorro" cx="18" cy="18" r="14" fill="transparent" stroke="#f59e0b" stroke-width="5" stroke-dasharray="15 85" stroke-dashoffset="-60"></circle>
               </svg>
               <div class="legend">
-                <div class="legend-item"><span class="swatch" style="background:#2563eb;"></span><span id="legGastos">Gastos: 0%</span></div>
-                <div class="legend-item"><span class="swatch" style="background:#0d9488;"></span><span id="legInv">Inv / Deuda: 0%</span></div>
+                <div class="legend-item"><span class="swatch" style="background:#2563eb;"></span><span id="legGastos">Gastos Básicos: 0%</span></div>
+                <div class="legend-item"><span class="swatch" style="background:#0d9488;"></span><span id="legInv">Inv / Deudas: 0%</span></div>
                 <div class="legend-item"><span class="swatch" style="background:#f59e0b;"></span><span id="legAhorro">Reserva / Libre: 10%</span></div>
               </div>
             </div>
@@ -582,9 +582,14 @@
     const catOut = ["Comida / Gustos", "Gasolina", "Emergencia Médica / Hogar", "Pago de Deudas", "Inversión", "Otro Gasto"];
 
     window.onload = () => {
-      const hoy = new Date().toISOString().split("T");
-      document.getElementById("fFecha").value = hoy;
-      document.getElementById("filtroMes").value = hoy.slice(0, 7);
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      
+      document.getElementById("fFecha").value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById("filtroMes").value = `${yyyy}-${mm}`;
+      
       setForm("Egreso");
       cargar();
     };

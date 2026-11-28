@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bucle Infinito - Control Financiero</title>
+  <!-- Carga automática de tu configuración desde GitHub -->
+  <script src="config.js"></script>
   <style>
     :root {
       --bg-gold: #f6b91e;
@@ -95,6 +97,18 @@
       box-shadow: 0 4px 10px rgba(15,41,66,0.08);
     }
     .dot-green { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .btn-gear {
+      background: var(--white);
+      border: none;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      cursor: pointer;
+      color: var(--navy);
+      box-shadow: 0 4px 10px rgba(15,41,66,0.08);
+      transition: transform 0.2s;
+    }
+    .btn-gear:hover { transform: rotate(45deg); }
     .user-chip {
       display: flex; align-items: center; gap: 8px;
       font-size: 13px; font-weight: 700; color: var(--navy);
@@ -379,6 +393,9 @@
 
       <div class="header-right">
         <div class="pill-status"><span class="dot-green"></span><span id="statusTxt">Conectando...</span></div>
+        <button class="btn-gear" title="Configurar URL de conexión" onclick="configurarUrlManual()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
         <div class="user-chip"><span>🇨🇴 Edwin Alexander</span><div class="avatar">EA</div></div>
       </div>
     </header>
@@ -574,8 +591,17 @@
   </div>
 
   <script>
-    // 👇 PEGA AQUÍ LA URL DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT (/exec)
-    const API_URL = "https://script.google.com/macros/s/AKfycbxecNQa1pd3D5M3Y9oa92OnCkngW65z0mbeIuiljI351feKXSSj2endVmey90v9lqSuFg/exec";
+    // Lee automáticamente desde config.js en GitHub (o desde la memoria local si la editas con el engranaje)
+    let API_URL = (window.APP_CONFIG && window.APP_CONFIG.API_URL) || localStorage.getItem("BUCLE_API_URL") || "";
+
+    function configurarUrlManual() {
+      const nueva = prompt("Pega aquí la URL de tu Google Apps Script (/exec):", API_URL);
+      if (nueva && nueva.trim().startsWith("http")) {
+        API_URL = nueva.trim();
+        localStorage.setItem("BUCLE_API_URL", API_URL);
+        cargar();
+      }
+    }
 
     let datos = [], tipo = "Egreso", editar = false, filtro = "";
     const catIn = ["Moto", "Salario / Trabajo", "Ganancias de Trading", "Otro Ingreso"];
@@ -607,19 +633,23 @@
     }
 
     async function cargar() {
+      if (!API_URL || !API_URL.startsWith("http")) {
+        document.getElementById("statusTxt").textContent = "Configurar URL (⚙️)";
+        return;
+      }
       try {
+        document.getElementById("statusTxt").textContent = "Sincronizando...";
         const res = await fetch(API_URL);
         datos = await res.json();
         document.getElementById("statusTxt").textContent = "Google Sheets";
         render();
       } catch (e) {
-        document.getElementById("statusTxt").textContent = "Falta URL Script";
+        document.getElementById("statusTxt").textContent = "Error conexión";
       }
     }
 
     const fmt = n => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString("es-CO");
 
-    // Normaliza fechas ISO (2026-11-27T05:00:00.000Z) a DD/MM/YYYY
     function limpiarFecha(f) {
       const s = String(f || "");
       if (s.includes("T")) {
@@ -645,7 +675,6 @@
     function render() {
       const mes = document.getElementById("filtroMes").value;
 
-      // Acumulados históricos para Bóveda 1% y Fondo 9%
       let b1Total = 0, f9Total = 0;
       datos.forEach(m => {
         const p1 = Math.abs(Number(m.Peaje_1) || 0);
@@ -659,7 +688,6 @@
         }
       });
 
-      // Cálculos del mes seleccionado
       const delMes = datos.filter(m => !mes || getMes(m.Fecha) === mes);
       let brutoMes = 0, netoMes = 0, egresosMes = 0, gas = 0, deu = 0, inv = 0;
 
@@ -696,7 +724,6 @@
       document.getElementById("vTotalReg").textContent = `${datos.length} Registros activos`;
       document.getElementById("vCountMes").textContent = `${delMes.length} movimientos registrados`;
 
-      // Actualizar Gráfico Donut
       const totalFlujo = (gas + deu + inv) || 1;
       const pGas = Math.round((gas / totalFlujo) * 100);
       const pInvDeu = Math.round(((deu + inv) / totalFlujo) * 100);
@@ -712,7 +739,6 @@
       document.getElementById("legInv").textContent = `Inv / Deudas: ${pInvDeu}%`;
       document.getElementById("legAhorro").textContent = `Reserva / Libre: ${pAho}%`;
 
-      // Pintar tabla
       const vis = filtro ? delMes.filter(m => (m.Tipo + m.Categoría + m.Bolsillo).toLowerCase().includes(filtro.toLowerCase())) : delMes;
       document.getElementById("tbody").innerHTML = vis.length ? vis.map((m, i) => `
         <tr>

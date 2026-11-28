@@ -13,179 +13,509 @@
   <link id="dynamic-apple-icon" rel="apple-touch-icon" />
 
   <style>
-
     :root {
       --navy: #16243e;
-      --blue: #075985;
-      --blue-border: #075985;
-      --gold: #fbbf24;
-      --gold-deep: #d97706;
-      --green: #15803d;
-      --red: #dc2626;
-      --text: #172033;
-      --muted: #64748b;
-      --card: #ffffff;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
-    html, body { min-height: 100%; width: 100%; overflow-x: hidden; }
-    body {
-      color: var(--text);
-      background: #fbbf24;
-      background-image: linear-gradient(135deg, #ffd21a 0%, #ffbd00 55%, #f5a900 100%);
-    }
-    .bg-watermark { display:none; }
-    .container {
-      position: relative; z-index: 1; width: min(100%, 1500px);
-      margin: 0 auto; padding: 10px 16px 28px;
-    }
-    .navbar {
-      min-height: 48px; display:flex; align-items:center; justify-content:space-between;
-      gap:12px; padding: 4px 10px; margin-bottom: 10px;
-      background: rgba(255,255,255,.18); border-bottom: 1px solid rgba(22,36,62,.18);
-    }
-    .brand { display:flex; align-items:center; gap:9px; min-width:0; }
-    .brand-icon {
-      width:34px; height:34px; flex-shrink:0; border-radius:9px; background:var(--navy);
-      border:2px solid #f59e0b; display:flex; align-items:center; justify-content:center;
-    }
-    .brand-title { font-size:1.28rem; font-weight:900; letter-spacing:.3px; color:var(--navy); white-space:nowrap; }
-    .brand-title span { color:#fff; text-shadow:0 1px 3px #9a6700; }
-    .nav-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .status-pill,.user-pill { display:flex; align-items:center; gap:5px; border-radius:20px; padding:6px 11px; font-size:.75rem; font-weight:800; white-space:nowrap; }
-    .status-pill { background:#fff; color:#166534; }
-    .user-pill { background:var(--navy); color:#fff; }
-    .main-layout { display:flex; flex-direction:column; gap:14px; width:100%; }
-    .left-col { display:flex; flex-direction:column; gap:13px; width:100%; min-width:0; }
-    .nav-grid {
-      order:0; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px;
-      width:min(100%, 900px); margin:0 auto 0 0;
-    }
-    .nav-btn {
-      min-height:38px; padding:8px 10px; border:1.5px solid var(--navy); border-radius:8px;
-      background:#08618a; color:#fff; cursor:pointer; display:flex; align-items:center;
-      justify-content:center; gap:7px; font-size:.78rem; font-weight:800; letter-spacing:.2px;
-    }
-    .nav-box { font-size:1rem; }
-    .nav-text { color:#fff; text-align:center; }
-    .nav-btn.active { background:var(--navy); box-shadow:0 2px 0 rgba(0,0,0,.16); }
-    .flow-board {
-      display:grid; grid-template-columns:minmax(0,1fr) 106px; gap:18px; align-items:center;
-      width:100%;
-    }
-    .flow-main {
-      min-width:0; width:100%; max-width:1120px; display:flex;
-      flex-direction:column; gap:18px;
-    }
-    .flow-top {
-      display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px;
-      align-items:center; position:relative;
-    }
-    .flow-bottom {
-      display:grid; grid-template-columns:repeat(4,minmax(150px,220px));
-      justify-content:space-between; gap:18px; align-items:center; position:relative;
-    }
-    .flow-card {
-      position:relative; min-height:58px; padding:9px 12px; background:#fff;
-      border:1.5px solid var(--blue-border); border-radius:12px;
-      display:flex; flex-direction:column; justify-content:space-between; gap:8px;
-      box-shadow:0 2px 4px rgba(0,0,0,.07); min-width:0;
-    }
-    .flow-label { font-size:.68rem; line-height:1.2; color:#111827; text-transform:uppercase; }
-    .flow-value { font-size:.82rem; font-weight:900; color:#111827; }
-    .flow-value.positive { color:#166534; }
-    .flow-value.gold { color:#a16207; }
-    .flow-card.income { min-height:58px; }
-    .flow-card.fund { min-height:58px; }
-    .flow-arrows {
-      position:absolute; inset:0; pointer-events:none; z-index:2;
-    }
-    .flow-arrow {
-      position:absolute; color:#d946ef; font-size:24px; line-height:1;
-      -webkit-text-stroke:1px var(--navy); text-shadow:0 1px 1px rgba(0,0,0,.2);
-    }
-    .flow-top .flow-arrow { display:none; }
-    .flow-bottom .arrow-a { left:25%; top:50%; transform:translate(-50%,-50%); }
-    .flow-bottom .arrow-b { left:50%; top:50%; transform:translate(-50%,-50%); }
-    .flow-bottom .arrow-c { left:75%; top:50%; transform:translate(-50%,-50%); }
-    .flow-note {
-      margin-top:-13px; padding:0 4px; color:#604600; font-size:.68rem; font-weight:700;
-      text-align:center;
-    }
-    .action-col { display:flex; flex-direction:column; gap:12px; width:100%; }
-    .big-btn {
-      width:100%; min-height:94px; border:1.5px solid rgba(0,0,0,.35); border-radius:16px;
-      color:#fff; font-size:.85rem; font-weight:900; cursor:pointer; display:flex;
-      align-items:center; justify-content:center; text-align:center; padding:10px;
-      box-shadow:0 3px 7px rgba(0,0,0,.15); transition:transform .15s ease;
-    }
-    .big-btn:active { transform:scale(.98); }
-    .btn-ingreso { background:linear-gradient(160deg,#36c85b,#075d25); }
-    .btn-egreso { background:#f00000; }
-    .big-btn.selected { outline:3px solid #fff; }
-    .panel-card {
-      display:none; background:#fff; border:1px solid #e2e8f0; border-radius:12px;
-      padding:10px 12px; box-shadow:0 3px 9px rgba(0,0,0,.07); width:100%; min-width:0;
-    }
-    .form-row { display:grid; grid-template-columns:.9fr 1.2fr 1.1fr .9fr; gap:8px; align-items:end; width:100%; }
-    .form-group { display:flex; flex-direction:column; gap:5px; min-width:0; }
-    .form-group label { font-size:.74rem; font-weight:800; color:var(--text); }
-    .form-control {
-      width:100%; min-width:0; height:34px; padding:0 9px; border:1px solid #cbd5e1;
-      border-radius:8px; font-size:.85rem; color:var(--text); background:#f8fafc;
-    }
-    .form-control:focus { outline:2px solid #fbbf24; border-color:#d97706; }
-    .submit-btn {
-      width:100%; min-height:34px; border:0; border-radius:8px; background:var(--navy);
-      color:#fff; font-size:.82rem; font-weight:800; cursor:pointer; padding:8px;
-    }
-    .table-wrapper {
-      width:100%; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch;
-      background:transparent; border-radius:0; box-shadow:none; margin-top:2px;
-    }
-    table { width:100%; border-collapse:collapse; min-width:700px; background:rgba(255,193,7,.24); }
-    thead { background:rgba(255,193,7,.3); color:#111; }
-    th { padding:7px 9px; text-align:left; font-size:.7rem; border:1px solid #4b3900; white-space:nowrap; }
-    td { padding:7px 9px; font-size:.74rem; border:1px solid #4b3900; white-space:nowrap; }
-    tbody tr:hover { background:rgba(255,255,255,.22); }
-    .val-gold { color:#a16207; font-weight:800; }
-    .val-green { color:#166534; font-weight:900; }
-    .val-red { color:#b91c1c; font-weight:900; }
-    .toast {
-      position:fixed; bottom:18px; right:18px; max-width:calc(100vw - 36px); z-index:9999;
-      display:none; padding:12px 18px; border-radius:10px; background:var(--navy);
-      color:#fff; font-size:.85rem; font-weight:700; box-shadow:0 8px 22px rgba(0,0,0,.25);
-    }
-    @media (max-width:900px) {
-      .container { padding:8px 10px 22px; }
-      .navbar { align-items:flex-start; }
-      .flow-board { grid-template-columns:1fr; gap:12px; }
-      .flow-main { max-width:none; }
-      .action-col { order:-1; display:grid; grid-template-columns:1fr 1fr; }
-      .big-btn { min-height:52px; border-radius:10px; }
-      .flow-main { gap:14px; }
-      .flow-top { gap:8px; }
-      .flow-bottom { gap:8px; }
-      .flow-card { padding:8px; min-height:62px; }
-      .flow-label { font-size:.62rem; }
-      .flow-value { font-size:.75rem; }
-      .nav-grid { width:100%; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
-      .nav-btn { min-height:36px; font-size:.72rem; }
-      .form-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    }
-    @media (max-width:560px) {
-      .navbar { flex-direction:column; }
-      .brand-title { font-size:1.1rem; }
-      .nav-right { width:100%; justify-content:space-between; }
-      .flow-top { grid-template-columns:1fr; gap:9px; }
-      .flow-bottom { grid-template-columns:repeat(2,minmax(0,1fr)); justify-content:stretch; }
-      .flow-top .flow-arrow { display:none; }
-      .flow-bottom .flow-arrow { display:none; }
-      .flow-note { margin-top:-5px; }
-      .form-row { grid-template-columns:1fr; }
-      .nav-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
-      .table-wrapper { margin-left:-2px; width:calc(100% + 4px); }
+      --gold: #d97706;
+      --gold-bright: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
     }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      min-height: 100vh;
+      background-color: #f59e0b;
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(254, 240, 138, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(217, 119, 6, 0.75) 0%, transparent 55%),
+        linear-gradient(135deg, #fbbf24 0%, #f59e0b 45%, #d97706 100%);
+      color: var(--text-dark);
+      position: relative;
+    }
+
+    .bg-watermark {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 24px 40px 24px;
+    }
+
+    /* HEADER */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--navy);
+      border: 2px solid #fbbf24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--navy);
+    }
+
+    .brand-title span {
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      background: rgba(255, 255, 255, 0.92);
+      color: #065f46;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .user-pill {
+      background: var(--navy);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 20px;
+      box-shadow: 0 4px 10px rgba(22, 36, 62, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* MAIN GRID */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 4.3fr 1fr;
+      gap: 20px;
+      align-items: start;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    /* POCKETS */
+    .pockets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .pocket-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 5px solid #cbd5e1;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .pocket-card.active-pocket {
+      border-bottom: 5px solid #f59e0b;
+    }
+
+    .pocket-info {
+      min-width: 0;
+    }
+
+    .pocket-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .pocket-amount {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .coin-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fef3c7;
+      color: var(--gold);
+      font-size: 0.85rem;
+      font-weight: 900;
+      border: 1.5px solid #f59e0b;
+      flex-shrink: 0;
+    }
+
+    .pocket-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .pocket-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    /* NAV ICONS */
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      min-width: 0;
+    }
+
+    .nav-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      border: 2.5px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn.active .nav-box {
+      border-color: var(--navy);
+      background: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .nav-text {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.25);
+      text-align: center;
+    }
+
+    /* ACTION BUTTONS RIGHT */
+    .action-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .big-btn {
+      width: 100%;
+      height: 112px;
+      border: none;
+      border-radius: 16px;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.16);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .big-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ingreso {
+      background: linear-gradient(145deg, #10b981, #059669);
+    }
+
+    .btn-egreso {
+      background: linear-gradient(145deg, #ef4444, #dc2626);
+    }
+
+    .big-btn.selected {
+      outline: 3.5px solid #ffffff;
+    }
+
+    /* FORM CARD */
+    .panel-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.09);
+      width: 100%;
+      min-width: 0;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr 1.2fr 1fr;
+      gap: 12px;
+      align-items: end;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .form-group label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .form-control {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.92rem;
+      color: var(--text-dark);
+      background: #f8fafc;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--gold);
+      background: #ffffff;
+    }
+
+    .submit-btn {
+      width: 100%;
+      height: 42px;
+      border: none;
+      border-radius: 10px;
+      background: var(--navy);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .submit-btn:hover {
+      background: #0f172a;
+    }
+
+    /* TABLE */
+    .table-wrapper {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.09);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+
+    thead {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    th {
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 14px;
+      font-size: 0.85rem;
+      border-bottom: 1px solid #f1f5f9;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #fffbeb;
+    }
+
+    .val-gold { color: var(--gold); font-weight: 700; }
+    .val-green { color: #059669; font-weight: 800; }
+    .val-red { color: #dc2626; font-weight: 800; }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy);
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      z-index: 9999;
+      display: none;
+    }
+
+    /* RESPONSIVE MOBILE */
+    @media (max-width: 860px) {
+      .container {
+        padding: 14px 14px 32px 14px;
+      }
+
+      .main-layout {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      /* Put action buttons on top on mobile for fast thumb access */
+      .action-col {
+        order: -1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .big-btn {
+        height: 54px;
+        flex-direction: row;
+        border-radius: 12px;
+        font-size: 0.92rem;
+      }
+
+      .pockets-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .pocket-card {
+        padding: 13px 15px;
+      }
+
+      .pocket-amount {
+        font-size: 1.4rem;
+      }
+
+      .nav-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .nav-box {
+        width: 48px;
+        height: 48px;
+        font-size: 1.3rem;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -219,77 +549,90 @@
 
     <!-- MAIN CONTENT -->
     <div class="main-layout">
-      <div class="left-col">
-        <!-- NAVIGATION -->
-        <nav class="nav-grid" aria-label="Navegación principal">
-          <button class="nav-btn" onclick="setTab('editar', this)"><span class="nav-box">📅</span><span class="nav-text">EDITAR</span></button>
-          <button class="nav-btn active" onclick="setTab('tablero', this)"><span class="nav-box">▦</span><span class="nav-text">TABLERO</span></button>
-          <button class="nav-btn" onclick="setTab('inversiones', this)"><span class="nav-box">📈</span><span class="nav-text">INVERSIONES</span></button>
-          <button class="nav-btn" onclick="setTab('deudas', this)"><span class="nav-box">💳</span><span class="nav-text">DEUDAS</span></button>
-          <button class="nav-btn" onclick="setTab('metas', this)"><span class="nav-box">🏆</span><span class="nav-text">METAS</span></button>
-          <button class="nav-btn" onclick="exportCSV()"><span class="nav-box">⇩</span><span class="nav-text">EXPORTAR</span></button>
-        </nav>
+        <!-- Valores auxiliares calculados por el resumen financiero -->
+        <div hidden aria-hidden="true">
+          <span id="val-ingresos"></span>
+          <span id="val-inversion"></span>
+          <span id="val-gastos"></span>
+          <span id="val-deuda"></span>
+        </div>
 
-        <!-- FINANCIAL FLOW -->
-        <section class="flow-board" aria-label="Flujo financiero">
-          <div class="flow-main">
-            <div class="flow-top">
-              <div class="flow-card income">
-                <span class="flow-label">INGRESOS TOTALES</span>
-                <strong class="flow-value" id="val-ingresos">$ 0</strong>
-              </div>
-              <div class="flow-card">
-                <span class="flow-label">BÓVEDA VITALICIA 1%</span>
-                <strong class="flow-value gold">$ <span id="val-boveda">0</span></strong>
-              </div>
-              <div class="flow-card fund">
-                <span class="flow-label">FONDO 9%</span>
-                <strong class="flow-value gold">$ <span id="val-fondo">0</span></strong>
-              </div>
-              <span class="flow-arrow arrow-income-vault" aria-hidden="true">➜</span>
-              <span class="flow-arrow arrow-vault-fund" aria-hidden="true">➜</span>
+      <!-- LEFT COLUMN -->
+      <div class="left-col">
+        
+        <!-- 3 POCKETS -->
+        <div class="pockets-grid">
+          <div class="pocket-card">
+            <div class="pocket-info">
+              <div class="pocket-label">Bóveda Vitalicia 1%</div>
+              <div class="pocket-amount"><span class="coin-dot">$</span><span id="val-boveda">0</span></div>
+              <div class="pocket-sub">Ahorro intocable</div>
             </div>
-            <p class="flow-note">Cada ingreso se divide sobre el bruto: 1% Bóveda · 9% Fondo · 90% Efectivo Libre.</p>
-            <div class="flow-bottom">
-              <div class="flow-card">
-                <span class="flow-label">INVERSIÓN · SALE DEL FONDO 9%</span>
-                <strong class="flow-value" id="val-inversion">$ 0</strong>
-              </div>
-              <div class="flow-card">
-                <span class="flow-label">GASTOS BÁSICOS · EFECTIVO LIBRE</span>
-                <strong class="flow-value" id="val-gastos">$ 0</strong>
-              </div>
-              <div class="flow-card">
-                <span class="flow-label">PAGO DE DEUDAS · EFECTIVO LIBRE</span>
-                <strong class="flow-value" id="val-deuda">$ 0</strong>
-              </div>
-              <div class="flow-card">
-                <span class="flow-label">EFECTIVO DISPONIBLE</span>
-                <strong class="flow-value positive">$ <span id="val-libre">0</span></strong>
-              </div>
-              <span class="flow-arrow arrow-cash-debt" aria-hidden="true">←</span>
-              <span class="flow-arrow arrow-debt-expenses" aria-hidden="true">←</span>
+            <div class="pocket-badge" style="background:#fef3c7;">🔒</div>
+          </div>
+
+          <div class="pocket-card">
+            <div class="pocket-info">
+              <div class="pocket-label">Fondo Emergencia / Inv. 9%</div>
+              <div class="pocket-amount"><span class="coin-dot">$</span><span id="val-fondo">0</span></div>
+              <div class="pocket-sub">Colchón e Inversión</div>
             </div>
-            <p class="flow-note">Inversión y emergencias salen del Fondo 9%. Gastos básicos y deudas salen del Efectivo Libre.</p>
+            <div class="pocket-badge" style="background:#fee2e2;">🛡️</div>
           </div>
-          <div class="action-col">
-            <button class="big-btn btn-ingreso selected" id="mode-ingreso" onclick="setMode('Ingreso')">+ INGRESO</button>
-            <button class="big-btn btn-egreso" id="mode-egreso" onclick="setMode('Egreso')">− EGRESO</button>
+
+          <div class="pocket-card active-pocket">
+            <div class="pocket-info">
+              <div class="pocket-label">Efectivo Libre</div>
+              <div class="pocket-amount"><span class="coin-dot">$</span><span id="val-libre">0</span></div>
+              <div class="pocket-sub">Disponible tras peajes</div>
+            </div>
+            <div class="pocket-badge" style="background:#fce7f3;">👛</div>
           </div>
-        </section>
+        </div>
+
+        <!-- 6 NAV BUTTONS -->
+        <div class="nav-grid">
+          <button class="nav-btn active" onclick="setTab('tablero', this)">
+            <div class="nav-box">🎛️</div>
+            <span class="nav-text">Tablero</span>
+          </button>
+          <button class="nav-btn" onclick="setTab('editar', this)">
+            <div class="nav-box">✏️</div>
+            <span class="nav-text">Editar</span>
+          </button>
+          <button class="nav-btn" onclick="setTab('inversiones', this)">
+            <div class="nav-box">📈</div>
+            <span class="nav-text">Inversiones</span>
+          </button>
+          <button class="nav-btn" onclick="setTab('deudas', this)">
+            <div class="nav-box">💳</div>
+            <span class="nav-text">Deudas</span>
+          </button>
+          <button class="nav-btn" onclick="setTab('metas', this)">
+            <div class="nav-box">🏆</div>
+            <span class="nav-text">Metas</span>
+          </button>
+          <button class="nav-btn" onclick="exportCSV()">
+            <div class="nav-box">📥</div>
+            <span class="nav-text">Exportar</span>
+          </button>
+        </div>
 
         <!-- DYNAMIC PANEL -->
         <div class="panel-card" id="dynamic-panel">
+          <!-- Tablero Form -->
           <div id="view-tablero">
             <form id="tx-form" class="form-row" onsubmit="handleTxSubmit(event)">
               <div class="form-group">
                 <label>Fecha</label>
                 <input type="date" id="inp-fecha" class="form-control" required />
               </div>
+
               <div class="form-group">
                 <label id="lbl-cat">Fuente de Ingreso</label>
                 <select id="inp-cat" class="form-control"></select>
               </div>
+
               <div class="form-group" id="group-bolsillo" style="display:none;">
                 <label>Descontar de</label>
                 <select id="inp-bolsillo" class="form-control">
@@ -297,55 +640,93 @@
                   <option value="Fondo 9%">Fondo 9% (Inv / Emerg)</option>
                 </select>
               </div>
+
               <div class="form-group">
                 <label id="lbl-monto">Monto Bruto ($)</label>
                 <input type="number" id="inp-monto" class="form-control" placeholder="Ej: 15000" min="1" step="any" required />
               </div>
+
               <div class="form-group">
                 <button type="submit" id="btn-submit" class="submit-btn">Registrar Ingreso</button>
               </div>
             </form>
           </div>
 
+          <!-- Editar / Borrar -->
           <div id="view-editar" style="display:none;">
-            <div class="form-row" style="grid-template-columns:1fr 1.5fr 1fr 1fr;">
-              <div class="form-group"><label>ID de Fila (#)</label><input type="number" id="edit-id" class="form-control" placeholder="Ej: 0" min="0" /></div>
-              <div class="form-group"><label>Nueva Categoría</label><input type="text" id="edit-cat" class="form-control" placeholder="Dejar vacío para mantener" /></div>
-              <div class="form-group"><label>Nuevo Monto Bruto</label><input type="number" id="edit-monto" class="form-control" placeholder="Ej: 20000" /></div>
-              <div class="form-group" style="flex-direction:row;gap:8px;">
+            <div class="form-row" style="grid-template-columns: 1fr 1.5fr 1fr 1fr;">
+              <div class="form-group">
+                <label>ID de Fila (#)</label>
+                <input type="number" id="edit-id" class="form-control" placeholder="Ej: 0" min="0" />
+              </div>
+              <div class="form-group">
+                <label>Nueva Categoría</label>
+                <input type="text" id="edit-cat" class="form-control" placeholder="Dejar vacío para mantener" />
+              </div>
+              <div class="form-group">
+                <label>Nuevo Monto Bruto</label>
+                <input type="number" id="edit-monto" class="form-control" placeholder="Ej: 20000" />
+              </div>
+              <div class="form-group" style="flex-direction:row; gap:8px;">
                 <button type="button" class="submit-btn" onclick="editRow()">Guardar</button>
                 <button type="button" class="submit-btn" style="background:#dc2626;" onclick="deleteRow()">Borrar</button>
               </div>
             </div>
           </div>
+
+          <!-- Inversiones -->
           <div id="view-inversiones" style="display:none;">
-            <h3 style="margin-bottom:8px;color:var(--navy);">📈 Resumen del Bucle de Inversiones</h3>
-            <p style="font-size:.9rem;color:var(--muted);" id="inv-summary">Calculando movimientos de inversión...</p>
+            <h3 style="margin-bottom:8px; color:var(--navy);">📈 Resumen del Bucle de Inversiones</h3>
+            <p style="font-size:0.9rem; color:var(--text-muted);" id="inv-summary">Calculando movimientos de inversión...</p>
           </div>
+
+          <!-- Deudas -->
           <div id="view-deudas" style="display:none;">
-            <h3 style="margin-bottom:8px;color:var(--navy);">💳 Control de Abonos a Deudas</h3>
-            <p style="font-size:.9rem;color:var(--muted);" id="debt-summary">Calculando abonos realizados a deudas...</p>
+            <h3 style="margin-bottom:8px; color:var(--navy);">💳 Control de Abonos a Deudas</h3>
+            <p style="font-size:0.9rem; color:var(--text-muted);" id="debt-summary">Calculando abonos realizados a deudas...</p>
           </div>
+
+          <!-- Metas -->
           <div id="view-metas" style="display:none;">
-            <h3 style="margin-bottom:8px;color:var(--navy);">🏆 Metas de Libertad Financiera</h3>
-            <p style="font-size:.9rem;color:var(--muted);">Tu Bóveda Vitalicia (1%) y tu Fondo de Inversión (9%) crecen automáticamente con cada ingreso registrado.</p>
+            <h3 style="margin-bottom:8px; color:var(--navy);">🏆 Metas de Libertad Financiera</h3>
+            <p style="font-size:0.9rem; color:var(--text-muted);">Tu Bóveda Vitalicia (1%) y tu Fondo de Inversión (9%) crecen automáticamente con cada ingreso registrado.</p>
           </div>
         </div>
 
-        <!-- MOVEMENT HISTORY -->
+        <!-- DATA TABLE -->
         <div class="table-wrapper">
           <table>
-            <thead><tr>
-              <th>#ID</th><th>Fecha</th><th>Tipo</th><th>Categoría</th>
-              <th>1% Peaje</th><th>9% Peaje</th><th>Monto Neto</th><th>Bolsillo</th>
-            </tr></thead>
+            <thead>
+              <tr>
+                <th>#ID</th>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Categoría</th>
+                <th>1% Peaje</th>
+                <th>9% Peaje</th>
+                <th>Monto Neto</th>
+                <th>Bolsillo</th>
+              </tr>
+            </thead>
             <tbody id="table-body">
-              <tr><td colspan="8" style="text-align:center;padding:20px;">Cargando datos desde Google Sheets...</td></tr>
+              <tr><td colspan="8" style="text-align:center; padding:20px;">Cargando datos desde Google Sheets...</td></tr>
             </tbody>
           </table>
         </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: + INGRESO / - EGRESO -->
+      <div class="action-col">
+        <button class="big-btn btn-ingreso selected" id="mode-ingreso" onclick="setMode('Ingreso')">
+          <span>+ INGRESO</span>
+        </button>
+        <button class="big-btn btn-egreso" id="mode-egreso" onclick="setMode('Egreso')">
+          <span>− EGRESO</span>
+        </button>
       </div>
     </div>
+  </div>
 
   <div class="toast" id="toast"></div>
 
@@ -429,7 +810,7 @@
       document.getElementById("mode-egreso").classList.toggle("selected", mode === "Egreso");
 
       // Switch back to Tablero if user clicked Ingreso/Egreso
-      setTab("tablero", document.querySelectorAll(".nav-btn")[1]);
+      setTab("tablero", document.querySelector(".nav-btn"));
 
       const catSelect = document.getElementById("inp-cat");
       catSelect.innerHTML = "";
@@ -689,7 +1070,8 @@
           `"${r.Bolsillo}"`
         ].join(","));
       });
-      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob([lines.join("
+")], { type: "text/csv;charset=utf-8;" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
       link.download = "Bucle_Infinito_Respaldo.csv";

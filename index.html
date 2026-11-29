@@ -594,6 +594,7 @@
             border-bottom: 1px solid #E2E8F0;
             color: var(--slate-700);
             font-weight: 600;
+            white-space: nowrap;
         }
 
         tbody tr:hover { background: #FFFBEB; }
@@ -918,7 +919,7 @@
 
 <script>
     const STORAGE_URL_KEY = 'bucle_infinito_sheets_url';
-    const STORAGE_CACHE_KEY = 'bucle_infinito_cloud_cache_v5';
+    const STORAGE_CACHE_KEY = 'bucle_infinito_cloud_cache_v6';
 
     const CATEGORIAS_INGRESO = ['Salario', 'Trading', 'Moto', 'Otro'];
     const CATEGORIAS_EGRESO = ['Deuda', 'Gastos Básicos', 'Gastos Necesarios', 'Inversión'];
@@ -939,6 +940,24 @@
     };
 
     const fmt = (n) => new Intl.NumberFormat('es-CO').format(Math.round(n));
+
+    // Normalizador universal de fechas: convierte cualquier formato de Google Sheets
+    // ("Sun Nov 29 2026 00:00:00 GMT-0500...", ISO, YYYY-MM-DD) a "YYYY-MM-DD" limpio
+    function normalizeDate(raw) {
+        if (!raw) return '';
+        const str = String(raw).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+        if (/^\d{4}-\d{2}-\d{2}T/.test(str)) return str.slice(0, 10);
+
+        const parsed = new Date(str);
+        if (!isNaN(parsed.getTime())) {
+            const y = parsed.getFullYear();
+            const m = String(parsed.getMonth() + 1).padStart(2, '0');
+            const d = String(parsed.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+        return str;
+    }
 
     // Tomar fecha y mes actual exacto del dispositivo
     function initSystemDate() {
@@ -961,7 +980,16 @@
 
     const cached = localStorage.getItem(STORAGE_CACHE_KEY);
     if (cached) {
-        try { state = JSON.parse(cached); } catch (e) {}
+        try {
+            const parsedCache = JSON.parse(cached);
+            if (parsedCache.movimientos) {
+                parsedCache.movimientos = parsedCache.movimientos.map(m => ({
+                    ...m,
+                    fecha: normalizeDate(m.fecha)
+                }));
+            }
+            state = parsedCache;
+        } catch (e) {}
     }
 
     async function syncFromSheets() {
@@ -978,7 +1006,10 @@
             });
             const data = await res.json();
             if (data.status === 'ok') {
-                state.movimientos = data.movimientos || [];
+                state.movimientos = (data.movimientos || []).map(m => ({
+                    ...m,
+                    fecha: normalizeDate(m.fecha)
+                }));
                 if (data.config) {
                     state.config = {
                         deuda_inicial: Number(data.config.deuda_inicial) || 0,
@@ -1114,13 +1145,10 @@
         renderAll();
     }
 
-    // Cálculo híbrido:
-    // - Saldos reales acumulados (Bóveda 1%, Bolsillo 9%, Efectivo Disponible): suman toda la historia.
-    // - Flujos del periodo (Ingresos, Deuda, Gastos Básicos, Necesarios, Inversión y Tabla): filtran por el mes seleccionado (o todo si se activa VER TODO).
     function getCalculatedBalances() {
         const periodo = document.getElementById('periodoInput').value;
         const movsPeriodo = (!verTodoHistorico && periodo)
-            ? state.movimientos.filter(m => String(m.fecha).startsWith(periodo))
+            ? state.movimientos.filter(m => normalizeDate(m.fecha).startsWith(periodo))
             : state.movimientos;
 
         // 1. SALDOS REALES ACUMULADOS (HISTÓRICOS)
@@ -1216,9 +1244,10 @@
         [...filtrados].reverse().forEach(m => {
             const tr = document.createElement('tr');
             const color = m.tipo === 'INGRESO' ? '#059669' : '#DC2626';
+            const fechaLimpia = normalizeDate(m.fecha);
             tr.innerHTML = `
                 <td>${m.id}</td>
-                <td>${m.fecha}</td>
+                <td>${fechaLimpia}</td>
                 <td style="color:${color}; font-weight:800;">${m.tipo}</td>
                 <td>${m.categoria}</td>
                 <td>${fmt(m.p1)}</td>
@@ -1233,7 +1262,7 @@
 
     document.getElementById('registroForm').addEventListener('submit', async function(e) {
         e.preventDefault();
-        const fecha = document.getElementById('inputFecha').value;
+        const fecha = normalizeDate(document.getElementById('inputFecha').value);
         const cat = document.getElementById('inputCategoria').value;
         const bolsilloSeleccionado = document.getElementById('inputBolsillo').value;
         const val = parseFloat(document.getElementById('inputValor').value);

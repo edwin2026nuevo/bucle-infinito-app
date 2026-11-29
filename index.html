@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bucle Infinito - Control Financiero</title>
+  <style>
+    :root {
+      --gold: #f6b91e;
+      --navy: #0f2942;
+      --green: #109c51;
+      --red: #dc2626;
+      --blue: #2563eb;
+      --teal: #0d9488;
+      --purple: #7c3aed;
+      --white: #ffffff;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    body {
+      background: linear-gradient(135deg, #f8c12c 0%, #f3ae11 100%);
+      color: var(--navy);
+      min-height: 100vh;
+      padding: 18px 28px 50px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .wm {
+      position: fixed;
+      right: -30px;
+      width: 240px;
+      height: 260px;
+      background: rgba(255, 255, 255, 0.14);
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+      display: grid;
+      place-items: center;
+      font-size: 105px;
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .wm-t { top: 130px; }
+    .wm-b { bottom: 30px; right: 10px; width: 210px; height: 230px; font-size: 95px; }
+
+    .container { max-width: 1340px; margin: 0 auto; position: relative; z-index: 1; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: var(--navy);
+      color: var(--gold);
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      display: grid; place-items: center;
+      font-weight: 900; font-size: 18px;
+    }
+    .brand h1 { font-size: 20px; font-weight: 900; }
+    .brand h1 span { font-weight: 300; color: var(--white); }
+
+    .periodo-box {
+      background: var(--white);
+      padding: 7px 16px;
+      border-radius: 24px;
+      display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 12px rgba(15,41,66,0.08);
+      font-size: 12px; font-weight: 800; color: var(--muted);
+    }
+    .periodo-box input {
+      border: none; font-weight: 800; font-size: 13px; color: var(--navy);
+      outline: none; background: transparent; cursor: pointer;
+    }
+
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .pill-status {
+      background: var(--white);
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; gap: 6px;
+      box-shadow: 0 4px 10px rgba(15,41,66,0.08);
+    }
+    .dot-green { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .user-chip { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+    .avatar {
+      background: var(--navy); color: var(--white);
+      width: 32px; height: 32px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 12px; font-weight: 800;
+    }
+
+    .dock-nav {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .dock-item {
+      background: transparent; border: none; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      transition: transform 0.15s;
+    }
+    .dock-item:hover { transform: translateY(-3px); }
+    .dock-icon {
+      width: 54px; height: 54px;
+      background: var(--white);
+      border-radius: 16px;
+      display: grid; place-items: center;
+      box-shadow: 0 6px 14px rgba(15,41,66,0.1);
+      color: var(--navy);
+    }
+    .dock-item.active .dock-icon { background: var(--navy); color: var(--white); }
+    .dock-label {
+      background: rgba(255,255,255,0.94);
+      color: var(--navy);
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px; font-weight: 800;
+      box-shadow: 0 2px 6px rgba(15,41,66,0.1);
+      white-space: nowrap;
+    }
+    .dock-item.active .dock-label { background: var(--navy); color: var(--white); }
+
+    .bucle-wrapper {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .bucle-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .bucle-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .b-card {
+      background: var(--white);
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 8px 18px rgba(15,41,66,0.09);
+      border-bottom: 4px solid transparent;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 92px;
+    }
+    .b-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .b-card-top span {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .b-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    .b-card strong {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--navy);
+    }
+
+    .ac-ingreso { border-bottom-color: var(--green); }
+    .ac-gold { border-bottom-color: var(--gold); }
+    .ac-teal { border-bottom-color: var(--teal); }
+    .ac-libre { background: linear-gradient(135deg, #0b2239 0%, #163d63 100%); color: var(--white); border-bottom-color: #38bdf8; }
+    .ac-libre .b-card-top span { color: #93c5fd; }
+    .ac-libre strong { color: var(--white); }
+
+    .ac-inv { border-bottom-color: var(--purple); }
+    .ac-nec { border-bottom-color: #f59e0b; }
+    .ac-bas { border-bottom-color: var(--blue); }
+    .ac-deu { border-bottom-color: var(--red); }
+
+    .arco-col {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+    }
+
+    .mid-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 240px;
+      gap: 16px;
+      margin-bottom: 20px;
+      align-items: stretch;
+    }
+    .panel-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 18px 22px;
+      box-shadow: 0 8px 18px rgba(15,41,66,0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .panel-card h3 { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
+
+    .chart-wrap { display: flex; align-items: center; justify-content: space-around; gap: 14px; }
+    .legend { display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 700; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; }
+
+    .rem-box { text-align: center; justify-content: center; }
+    .rem-box small { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .rem-box strong { font-size: 28px; font-weight: 900; margin: 6px 0; display: block; }
+    .prog-bg { width: 100%; height: 10px; background: #e2e8f0; border-radius: 10px; overflow: hidden; margin: 8px 0; }
+    .prog-fill { height: 100%; background: var(--green); width: 0%; transition: width 0.3s; }
+    .rem-sub { font-size: 11px; font-weight: 700; color: var(--muted); }
+
+    .actions-col { display: flex; flex-direction: column; gap: 12px; }
+    .btn-action {
+      flex: 1;
+      border: none;
+      border-radius: 18px;
+      color: var(--white);
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(15,41,66,0.14);
+      transition: transform 0.15s;
+      letter-spacing: 0.5px;
+    }
+    .btn-action:hover { transform: translateY(-2px); }
+    .btn-in { background: var(--green); }
+    .btn-out { background: var(--red); }
+
+    .form-bar {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 18px 24px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1.3fr 1.2fr 1fr 190px;
+      gap: 14px;
+      align-items: end;
+      box-shadow: 0 8px 20px rgba(15,41,66,0.08);
+    }
+    .field label { display: block; font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+    .field input, .field select {
+      width: 100%; padding: 10px 12px;
+      border: 1.5px solid #e2e8f0; border-radius: 12px;
+      font-size: 13px; font-weight: 700; color: var(--navy); outline: none;
+    }
+    .btn-submit {
+      height: 41px; border: none; border-radius: 20px;
+      color: var(--white); font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+
+    .table-card {
+      background: var(--white);
+      border-radius: 20px;
+      overflow-x: auto;
+      box-shadow: 0 10px 24px rgba(15,41,66,0.09);
+    }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    thead { background: var(--navy); color: var(--white); }
+    th { padding: 14px 18px; font-size: 11px; font-weight: 800; }
+    td { padding: 13px 18px; font-size: 13px; font-weight: 700; border-bottom: 1px solid #f1f5f9; }
+    .badge-tipo { padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 800; }
+    .t-in { background: #dcfce7; color: #15803d; }
+    .t-out { background: #fee2e2; color: #b91c1c; }
+    .c-pos { color: #16a34a; font-weight: 800; }
+    .c-neg { color: #dc2626; font-weight: 800; }
+    .c-pea { color: #d97706; }
+    .btn-del {
+      background: #fee2e2; color: #dc2626; border: none;
+      padding: 5px 11px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+
+    @media (max-width: 1050px) {
+      .bucle-wrapper { grid-template-columns: 1fr; }
+      .arco-col { display: none; }
+      .bucle-row { grid-template-columns: repeat(2, 1fr); }
+      .mid-grid, .form-bar { grid-template-columns: 1fr; }
+      .dock-nav { grid-template-columns: repeat(4, 1fr); }
+    }
+Usa el código con precaución.
+∞
+$
+∞BUCLEINFINITO
+PERIODO:
+
+Conectando...
+🇨🇴 Edwin AlexanderEA
+
+Tablero
+
+
+
+Depósito
+
+
+
+Gastos
+
+
+
+Inversión
+
+
+
+Deudas
+
+
+
+Bóveda 1%
+
+
+
+Editar
+
+
+
+Exportar
+
+Ingreso Bruto100%
+$0
+
+
+Bóveda Vitalicia1%
+$0
+
+
+Fondo Emerg/Inv9%
+$0
+
+
+Efectivo Libre90%
+$0
+
+InversiónActivos
+$0
+
+
+Gastos NecesariosPrioridad
+$0
+
+
+Gastos BásicosVida
+$0
+
+
+DeudasPasivos
+$0
+
+
+Salud del Flujo (Distribución del Efectivo)
+
+
+
+
+
+
+
+
+
+Básicos: 0%
+Necesarios: 0%
+Deudas: 0%
+Inversión: 0%
+
+
+Remanente Disponible del Bucle
+$0
+
+0% del Efectivo Libre ejecutado
++ INGRESO
+- EGRESO
+
+FECHA
+CATEGORÍA DE GASTO
+DESCONTAR DE
+Efectivo Libre (90%)
+Fondo 9% (Inv / Emerg)
+Bóveda Vitalicia 1%
+
+
+VALOR ($)
+REGISTRAR EGRESO
+
+#ID	FECHA	TIPO	CATEGORÍA	1% PEAJE	9% PEAJE	MONTO NETO	BOLSILLO	ACCIÓN
+Sincronizando con Google Sheets...
+
+const API_URL = "google.com";
+let datos = [], tipo = "Egreso", editar = false, filtro = "";
+const catIn = ["Moto", "Salario / Trabajo", "Ganancias de Trading", "Otro Ingreso"];
+const catOut = [
+"Gastos Básicos - Comida / Mercado",
+"Gastos Básicos - Servicios / Hogar",
+"Gastos Necesarios - Gasolina / Moto",
+"Gastos Necesarios - Salud / Emergencia",
+"Pago de Deudas",
+"Inversión"
+];
+function setForm(t) {
+tipo = t;
+document.getElementById("fCat").innerHTML = (t === "Ingreso" ? catIn : catOut).map(c => <option value="${c}">${c}</option>).join("");
+document.getElementById("lCat").textContent = t === "Ingreso" ? "FUENTE DE INGRESO" : "CATEGORÍA DE GASTO";
+document.getElementById("lVal").textContent = t === "Ingreso" ? "MONTO BRUTO ($)" : "VALOR DEL GASTO ($)";
+document.getElementById("gBol").style.visibility = t === "Ingreso" ? "hidden" : "visible";
+const btn = document.getElementById("btnSave");
+btn.textContent = t === "Ingreso" ? "REGISTRAR INGRESO" : "REGISTRAR EGRESO";
+btn.style.background = t === "Ingreso" ? "var(--green)" : "var(--red)";
+}
+const fmt = n => ((Number(n) || 0) < 0 ? "-$" : "$") + Math.abs(Math.round(Number(n) || 0)).toLocaleString("es-CO");
+function limpiarFecha(f) {
+const s = String(f || "");
+if (s.includes("T")) {
+const d = new Date(s);
+return String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0") + "/" + d.getFullYear();
+}
+if (s.includes("-") && s.length === 10) {
+const p = s.split("-");
+return p.at(2) + "/" + p.at(1) + "/" + p.at(0);
+}
+return s;
+}
+function getMes(f) {
+const limpia = limpiarFecha(f);
+if (limpia.includes("/")) {
+const p = limpia.split("/");
+if (p.length === 3) return p.at(2) + "-" + p.at(1).padStart(2, "0");
+}
+return limpia.slice(0, 7);
+}
+async function cargar() {
+try {
+const res = await fetch(API_URL);
+datos = await res.json();
+document.getElementById("statusTxt").textContent = "Google Sheets";
+render();
+} catch (e) {
+document.getElementById("statusTxt").textContent = "Error conexión";
+document.getElementById("tbody").innerHTML = 'Error: ' + e.message + '';
+}
+}
+function render() {
+const mes = document.getElementById("filtroMes").value;
+const delMes = datos.filter(m => !mes || getMes(m.Fecha) === mes);
+let ing = 0, b1 = 0, f9 = 0, libre = 0;
+let inv = 0, nec = 0, bas = 0, deu = 0;
+delMes.forEach(m => {
+const br = Number(m.Bruto) || 0;
+const p1 = Math.abs(Number(m.Peaje_1) || 0);
+const p9 = Math.abs(Number(m.Peaje_9) || 0);
+const nt = Number(m.Monto_Neto) || 0;
+const cat = (m.Categoría || "").toLowerCase();
+if (m.Tipo === "Ingreso") {
+ing += br;
+b1 += p1;
+f9 += p9;
+libre += nt;
+} else if (m.Tipo === "Egreso") {
+const g = Math.abs(nt);
+if (cat.includes("invers")) inv += g;
+else if (cat.includes("deuda")) deu += g;
+else if (cat.includes("necesario") || cat.includes("gasolina") || cat.includes("emergencia")) nec += g;
+else bas += g;
+}
+});
+const totalSalidas = inv + nec + bas + deu;
+const remanente = libre - totalSalidas;
+const pctUso = libre > 0 ? Math.min(100, Math.round((totalSalidas / libre) * 100)) : 0;
+document.getElementById("vIngreso").textContent = fmt(ing);
+document.getElementById("vBoveda").textContent = fmt(b1);
+document.getElementById("vFondo9").textContent = fmt(f9);
+document.getElementById("vLibre").textContent = fmt(libre);
+document.getElementById("vInversion").textContent = fmt(inv);
+document.getElementById("vNecesarios").textContent = fmt(nec);
+document.getElementById("vBasicos").textContent = fmt(bas);
+document.getElementById("vDeudas").textContent = fmt(deu);
+document.getElementById("vRemanente").textContent = fmt(remanente);
+document.getElementById("vRemanente").style.color = remanente < 0 ? "var(--red)" : "var(--green)";
+document.getElementById("barUso").style.width = pctUso + "%";
+document.getElementById("barUso").style.background = remanente < 0 ? "var(--red)" : "var(--green)";
+document.getElementById("txtUso").textContent = pctUso + "% del Efectivo Libre ejecutado";
+const tot = totalSalidas || 1;
+const pBas = Math.round((bas / tot) * 100);
+const pNec = Math.round((nec / tot) * 100);
+const pDeu = Math.round((deu / tot) * 100);
+const pInv = Math.max(0, 100 - pBas - pNec - pDeu);
+document.getElementById("segBas").setAttribute("stroke-dasharray", pBas + " " + (100 - pBas));
+document.getElementById("segNec").setAttribute("stroke-dasharray", pNec + " " + (100 - pNec));
+document.getElementById("segNec").setAttribute("stroke-dashoffset", 25 - pBas);
+document.getElementById("segDeu").setAttribute("stroke-dasharray", pDeu + " " + (100 - pDeu));
+document.getElementById("segDeu").setAttribute("stroke-dashoffset", 25 - pBas - pNec);
+document.getElementById("segInv").setAttribute("stroke-dasharray", pInv + " " + (100 - pInv));
+document.getElementById("segInv").setAttribute("stroke-dashoffset", 25 - pBas - pNec - pDeu);
+document.getElementById("legBas").textContent = "Básicos: " + pBas + "%";
+document.getElementById("legNec").textContent = "Necesarios: " + pNec + "%";
+document.getElementById("legDeu").textContent = "Deudas: " + pDeu + "%";
+document.getElementById("legInv").textContent = "Inversión: " + pInv + "%";
+const vis = filtro ? delMes.filter(m => (m.Tipo + m.Categoría + m.Bolsillo).toLowerCase().includes(filtro.toLowerCase())) : delMes;
+document.getElementById("tbody").innerHTML = vis.length ? vis.map((m, i) => `
+#${i}
+${limpiarFecha(m.Fecha)}${m.Tipo}${m.Categoría}${fmt(m.Peaje_1)}${fmt(m.Peaje_9)}\(m.Tipo===^{\prime }Ingreso^{\prime }?^{\prime }+^{\prime }:^{\prime \prime }\){fmt(m.Monto_Neto)}${m.Bolsillo}Eliminar`).join("") : 'No hay movimientos en este periodo.';
+}
+async function guardar(e) {
+e.preventDefault();
+const btn = document.getElementById("btnSave"); btn.disabled = true; btn.textContent = "GUARDANDO...";
+const p = document.getElementById("fFecha").value.split("-");
+const val = Number(document.getElementById("fVal").value);
+const p1 = tipo === "Ingreso" ? -Math.round(val * 0.01) : 0;
+const p9 = tipo === "Ingreso" ? -Math.round(val * 0.09) : 0;
+const row = {
+Fecha: p.at(2) + "/" + p.at(1) + "/" + p.at(0), Tipo: tipo, Categoría: document.getElementById("fCat").value,
+Bruto: val, Peaje_1: p1, Peaje_9: p9, Monto_Neto: tipo === "Ingreso" ? (val + p1 + p9) : -val,
+Bolsillo: tipo === "Ingreso" ? "Efectivo Libre" : document.getElementById("fBol").value
+};
+await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "add", row }) });
+document.getElementById("fVal").value = ""; btn.disabled = false; setForm(tipo); cargar();
+}
+async function borrar(rowNum) {
+if (!confirm("¿Eliminar este movimiento?")) return;
+await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "delete", rowNum }) });
+cargar();
+}
+function setVista(v, el) {
+document.querySelectorAll(".dock-item").forEach(b => b.classList.remove("active"));
+el.classList.add("active"); filtro = ""; editar = (v === "editar");
+document.querySelectorAll(".col-ed").forEach(c => c.style.display = editar ? "table-cell" : "none");
+render();
+}
+function setFiltro(f, el) {
+document.querySelectorAll(".dock-item").forEach(b => b.classList.remove("active"));
+el.classList.add("active"); editar = false; filtro = f; render();
+}
+function exportarCSV() {
+const csv = "Fecha,Tipo,Categoria,Bruto,Peaje_1,Peaje_9,Monto_Neto,Bolsillo\n" +
+datos.map(m => [limpiarFecha(m.Fecha), m.Tipo, m.Categoría, m.Bruto, m.Peaje_1, m.Peaje_9, m.Monto_Neto, m.Bolsillo].join(",")).join("\n");
+const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+a.download = "BucleInfinito.csv"; a.click();
+}
+const hoy = new Date();
+document.getElementById("fFecha").value = hoy.getFullYear() + "-" + String(hoy.getMonth()+1).padStart(2,"0") + "-" + String(hoy.getDate()).padStart(2,"0");
+document.getElementById("filtroMes").value = hoy.getFullYear() + "-" + String(hoy.getMonth()+1).padStart(2,"0");
+setForm("Egreso");
+cargar();
+
+

@@ -608,9 +608,7 @@
             line-height: 1.5;
         }
 
-        .modal-field {
-            margin-bottom: 12px;
-        }
+        .modal-field { margin-bottom: 12px; }
 
         .modal-field label {
             display: block;
@@ -837,7 +835,7 @@
     <div class="modal-box">
         <h3 class="modal-title">☁️ Conectar con Google Sheets</h3>
         <p class="modal-desc">
-            Pega aquí la <strong>URL de tu Aplicación Web de Google Apps Script</strong>. Una vez guardada, todos tus ingresos, egresos y saldos se sincronizarán automáticamente en tu Google Drive para abrirlos desde cualquier celular o computador.
+            Pega aquí la <strong>URL de tu Aplicación Web de Google Apps Script</strong>. Todos tus ingresos, egresos y saldos se sincronizarán automáticamente en tu Google Drive.
         </p>
         <div class="modal-field">
             <label>URL de Google Apps Script (Web App)</label>
@@ -887,9 +885,7 @@
     let filtroActual = 'ALL';
 
     let state = {
-        movimientos: [
-            { id: 1, fecha: '2026-11-29', tipo: 'INGRESO', categoria: 'Salario Base', p1: 1000, p9: 9000, neto: 90000, bolsillo: 'Efectivo Libre (90%)' }
-        ],
+        movimientos: [],
         config: {
             deuda_inicial: 30000,
             basicos_inicial: 35000,
@@ -909,7 +905,6 @@
         label.textContent = text;
     }
 
-    // Cargar caché local inmediato mientras responde Google Sheets
     const cached = localStorage.getItem(STORAGE_CACHE_KEY);
     if (cached) {
         try { state = JSON.parse(cached); } catch (e) {}
@@ -923,7 +918,10 @@
         }
         setCloudStatus('syncing', 'Sincronizando...');
         try {
-            const res = await fetch(`${sheetsUrl}?action=read`);
+            const res = await fetch(`${sheetsUrl}?action=read&t=${Date.now()}`, {
+                method: 'GET',
+                redirect: 'follow'
+            });
             const data = await res.json();
             if (data.status === 'ok') {
                 state.movimientos = data.movimientos || [];
@@ -940,20 +938,27 @@
         }
     }
 
-    async function postToSheets(payload) {
+    async function sendActionToSheets(action, dataObj) {
         localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(state));
         if (!sheetsUrl) return;
         setCloudStatus('syncing', 'Guardando en nube...');
         try {
-            await fetch(sheetsUrl, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
+            const encodedData = encodeURIComponent(JSON.stringify(dataObj));
+            const url = `${sheetsUrl}?action=${action}&data=${encodedData}&t=${Date.now()}`;
+            const res = await fetch(url, {
+                method: 'GET',
+                redirect: 'follow'
             });
-            setTimeout(() => setCloudStatus('', 'Google Sheets Activo'), 600);
+            const result = await res.json();
+            if (result.status === 'ok') {
+                setCloudStatus('', 'Google Sheets Activo');
+            } else {
+                console.error('Error Apps Script:', result);
+                setCloudStatus('offline', 'Error al guardar');
+            }
         } catch (err) {
-            setCloudStatus('offline', 'Error al guardar');
+            console.error('Error de red:', err);
+            setCloudStatus('offline', 'Error de conexión');
         }
     }
 
@@ -1031,7 +1036,6 @@
         document.getElementById('bar-necesarios').style.width = Math.min(100, Math.round((necesarios / maxVal) * 100)) + '%';
         document.getElementById('bar-inversion').style.width = Math.min(100, Math.round((inversion / maxVal) * 100)) + '%';
 
-        // Renderizar tabla filtrada
         const tbody = document.getElementById('tablaMovimientos');
         tbody.innerHTML = '';
 
@@ -1092,13 +1096,25 @@
         state.movimientos.push(nuevoMov);
         document.getElementById('inputValor').value = '';
         renderAll();
-        await postToSheets({ action: 'add', movimiento: nuevoMov });
+        await sendActionToSheets('add', nuevoMov);
     });
 
     async function deleteMov(id) {
         state.movimientos = state.movimientos.filter(m => Number(m.id) !== Number(id));
         renderAll();
-        await postToSheets({ action: 'delete', id: id });
+        localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(state));
+        if (!sheetsUrl) return;
+        setCloudStatus('syncing', 'Eliminando...');
+        try {
+            const res = await fetch(`${sheetsUrl}?action=delete&id=${id}&t=${Date.now()}`, {
+                method: 'GET',
+                redirect: 'follow'
+            });
+            const result = await res.json();
+            if (result.status === 'ok') setCloudStatus('', 'Google Sheets Activo');
+        } catch (e) {
+            setCloudStatus('offline', 'Error al eliminar');
+        }
     }
 
     function setFilter(filtro, btn) {
@@ -1137,7 +1153,7 @@
         };
         closeModal('editModal');
         renderAll();
-        await postToSheets({ action: 'saveConfig', config: state.config });
+        await sendActionToSheets('saveConfig', state.config);
     }
 
     function closeModal(id) {
@@ -1154,7 +1170,6 @@
         a.click();
     }
 
-    // Iniciar carga desde la nube
     syncFromSheets();
 </script>
 </body>

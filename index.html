@@ -180,6 +180,15 @@
             align-items: center;
             gap: 10px;
             box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+            border: 1.5px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .user-badge:hover {
+            transform: scale(1.03);
+            border-color: var(--navy-dark);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.18);
         }
 
         .avatar {
@@ -193,6 +202,7 @@
             justify-content: center;
             font-size: 11px;
             font-weight: 800;
+            text-transform: uppercase;
         }
 
         /* NAV */
@@ -733,10 +743,10 @@
                     <span class="status-dot"></span>
                     <span id="cloudStatusText">Conectar Google Sheets</span>
                 </button>
-                <div class="user-badge">
-                    <span>Edwin Alexander</span>
-                    <div class="avatar">EA</div>
-                </div>
+                <button type="button" class="user-badge" onclick="openProfileModal()" title="Haz clic para editar tu nombre e iniciales">
+                    <span id="userNameDisplay">Edwin Alexander</span>
+                    <div class="avatar" id="userAvatarDisplay">EA</div>
+                </button>
             </div>
         </div>
 
@@ -870,12 +880,34 @@
     </footer>
 </div>
 
+<!-- MODAL PERFIL DE USUARIO (PERSONALIZABLE POR CADA PERSONA) -->
+<div class="modal-backdrop" id="profileModal">
+    <div class="modal-box">
+        <h3 class="modal-title">👤 Perfil de Usuario</h3>
+        <p class="modal-desc">
+            Personaliza el nombre e iniciales que aparecen en tu tablero. Esta configuración se guarda en tu dispositivo.
+        </p>
+        <div class="modal-field">
+            <label>Nombre Completo o Alias</label>
+            <input type="text" id="profileNameInput" placeholder="Ej: Edwin Alexander" oninput="autoGenerateInitials()">
+        </div>
+        <div class="modal-field">
+            <label>Iniciales del Avatar (Máx. 3 letras)</label>
+            <input type="text" id="profileInitialsInput" maxlength="3" placeholder="Ej: EA" style="text-transform: uppercase;">
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn-sec" onclick="closeModal('profileModal')">Cancelar</button>
+            <button type="button" class="btn-pri" onclick="saveProfile()">Guardar Perfil</button>
+        </div>
+    </div>
+</div>
+
 <!-- MODAL CONEXIÓN GOOGLE SHEETS -->
 <div class="modal-backdrop" id="cloudModal">
     <div class="modal-box">
         <h3 class="modal-title">☁️ Conectar con Google Sheets</h3>
         <p class="modal-desc">
-            Pega aquí la <strong>URL de tu Aplicación Web de Google Apps Script</strong>. Todos tus ingresos, egresos y saldos se sincronizarán automáticamente en tu Google Drive.
+            Pega aquí la <strong>URL de tu Aplicación Web de Google Apps Script</strong>. Cada usuario puede conectar su propia hoja de cálculo privada en Google Drive.
         </p>
         <div class="modal-field">
             <label>URL de Google Apps Script (Web App)</label>
@@ -919,7 +951,8 @@
 
 <script>
     const STORAGE_URL_KEY = 'bucle_infinito_sheets_url';
-    const STORAGE_CACHE_KEY = 'bucle_infinito_cloud_cache_v6';
+    const STORAGE_CACHE_KEY = 'bucle_infinito_cloud_cache_v7';
+    const STORAGE_PROFILE_KEY = 'bucle_infinito_user_profile_v1';
 
     const CATEGORIAS_INGRESO = ['Salario', 'Trading', 'Moto', 'Otro'];
     const CATEGORIAS_EGRESO = ['Deuda', 'Gastos Básicos', 'Gastos Necesarios', 'Inversión'];
@@ -928,6 +961,11 @@
     let tipoActual = 'EGRESO';
     let filtroActual = 'ALL';
     let verTodoHistorico = false;
+
+    let userProfile = {
+        name: 'Edwin Alexander',
+        initials: 'EA'
+    };
 
     let state = {
         movimientos: [],
@@ -941,8 +979,56 @@
 
     const fmt = (n) => new Intl.NumberFormat('es-CO').format(Math.round(n));
 
-    // Normalizador universal de fechas: convierte cualquier formato de Google Sheets
-    // ("Sun Nov 29 2026 00:00:00 GMT-0500...", ISO, YYYY-MM-DD) a "YYYY-MM-DD" limpio
+    // Cargar perfil guardado en el dispositivo
+    function loadProfile() {
+        const savedProfile = localStorage.getItem(STORAGE_PROFILE_KEY);
+        if (savedProfile) {
+            try {
+                const parsed = JSON.parse(savedProfile);
+                if (parsed.name) userProfile.name = parsed.name;
+                if (parsed.initials) userProfile.initials = parsed.initials;
+            } catch (e) {}
+        }
+        renderProfile();
+    }
+
+    function renderProfile() {
+        document.getElementById('userNameDisplay').textContent = userProfile.name;
+        document.getElementById('userAvatarDisplay').textContent = userProfile.initials;
+    }
+
+    function openProfileModal() {
+        document.getElementById('profileNameInput').value = userProfile.name;
+        document.getElementById('profileInitialsInput').value = userProfile.initials;
+        document.getElementById('profileModal').classList.add('open');
+    }
+
+    function computeInitialsFromName(name) {
+        const parts = name.trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 0) return 'US';
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function autoGenerateInitials() {
+        const nameVal = document.getElementById('profileNameInput').value;
+        document.getElementById('profileInitialsInput').value = computeInitialsFromName(nameVal);
+    }
+
+    function saveProfile() {
+        const nameVal = document.getElementById('profileNameInput').value.trim();
+        const initialsVal = document.getElementById('profileInitialsInput').value.trim().toUpperCase();
+        if (!nameVal) return;
+
+        userProfile.name = nameVal;
+        userProfile.initials = initialsVal || computeInitialsFromName(nameVal);
+
+        localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(userProfile));
+        renderProfile();
+        closeModal('profileModal');
+    }
+
+    // Normalizador universal de fechas -> "YYYY-MM-DD"
     function normalizeDate(raw) {
         if (!raw) return '';
         const str = String(raw).trim();
@@ -959,7 +1045,6 @@
         return str;
     }
 
-    // Tomar fecha y mes actual exacto del dispositivo
     function initSystemDate() {
         const now = new Date();
         const year = now.getFullYear();
@@ -969,6 +1054,7 @@
         document.getElementById('periodoInput').value = `${year}-${month}`;
     }
 
+    loadProfile();
     initSystemDate();
 
     function setCloudStatus(mode, text) {
@@ -1151,7 +1237,6 @@
             ? state.movimientos.filter(m => normalizeDate(m.fecha).startsWith(periodo))
             : state.movimientos;
 
-        // 1. SALDOS REALES ACUMULADOS (HISTÓRICOS)
         let totalP1Vitalicio = 0;
         let saldo9PctAcumulado = 0;
         let efectivoDisponibleAcumulado = 0;
@@ -1174,7 +1259,6 @@
             }
         });
 
-        // 2. FLUJOS DEL MES SELECCIONADO (O HISTÓRICO COMPLETO SI VER TODO ESTÁ ACTIVO)
         let ingresosMes = 0;
         let deudaMes = Number(state.config.deuda_inicial) || 0;
         let basicosMes = Number(state.config.basicos_inicial) || 0;

@@ -115,6 +115,21 @@
             background: transparent;
         }
 
+        .btn-all-months {
+            border: none;
+            background: #F1F5F9;
+            color: var(--slate-700);
+            font-size: 10px;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-all-months:hover { background: var(--navy-dark); color: #fff; }
+        .btn-all-months.active { background: var(--navy-dark); color: var(--gold-accent); }
+
         .user-group {
             display: flex;
             align-items: center;
@@ -394,6 +409,19 @@
             box-shadow: 0 12px 28px rgba(10, 25, 47, 0.28);
             border: 1px solid rgba(255, 255, 255, 0.2);
             color: #fff;
+        }
+
+        .pockets-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: #93C5FD;
+            margin-bottom: 8px;
+            padding: 0 10px;
         }
 
         .pocket-list {
@@ -695,7 +723,8 @@
 
             <div class="period-box">
                 <span>PERIODO:</span>
-                <input type="month" id="periodoInput" onchange="renderAll()">
+                <input type="month" id="periodoInput" onchange="onPeriodoChange()">
+                <button type="button" id="btnAllMonths" class="btn-all-months" onclick="toggleAllMonths()">VER TODO</button>
             </div>
 
             <div class="user-group">
@@ -722,12 +751,12 @@
         </nav>
     </header>
 
-    <!-- FILA 1: INGRESOS | 1% (VITALICIO) | 9% (EMERGENCIA, AHORRO E INVERSIÓN) -->
+    <!-- FILA 1: INGRESOS (DEL MES) | 1% (VITALICIO) | 9% (SALDO REAL ACUMULADO) -->
     <section class="top-kpi-row">
         <div class="kpi-card">
             <div class="kpi-title">INGRESOS</div>
             <div class="kpi-val" id="kpi-ingreso">0</div>
-            <div class="kpi-sub">Entrada Bruta del Periodo</div>
+            <div class="kpi-sub" id="sub-ingreso">Flujo Bruto del Mes</div>
         </div>
         <div class="kpi-card card-vault">
             <div class="kpi-title">BÓVEDA 1% (VITALICIO)</div>
@@ -737,11 +766,11 @@
         <div class="kpi-card card-amber">
             <div class="kpi-title">BOLSILLO 9%</div>
             <div class="kpi-val" id="kpi-9pct">0</div>
-            <div class="kpi-sub">Emergencia • Ahorro • Inversión</div>
+            <div class="kpi-sub">Saldo Real Acumulado</div>
         </div>
     </section>
 
-    <!-- FILA 2: EFECTIVO DISPONIBLE + BOTONES +INGRESO / -EGRESO -->
+    <!-- FILA 2: EFECTIVO DISPONIBLE (SALDO REAL ACUMULADO) + BOTONES -->
     <section class="hero-action-grid">
         <div class="efectivo-hero-card">
             <div class="efectivo-top">
@@ -749,7 +778,7 @@
                 <div class="efectivo-amount" id="kpi-libre">$ 0</div>
             </div>
             <div class="efectivo-bottom-bar">
-                <span>Ingreso bruto menos peajes (1% + 9%) y egresos operativos</span>
+                <span>Saldo real acumulado (arrastra meses anteriores)</span>
                 <span>90% NETO</span>
             </div>
         </div>
@@ -760,8 +789,12 @@
         </div>
     </section>
 
-    <!-- FILA 3: BLOQUE AZUL DE BOLSILLOS (INICIAN EN 0) -->
+    <!-- FILA 3: BLOQUE AZUL DE BOLSILLOS (EJECUCIÓN DEL MES SELECCIONADO) -->
     <section class="pockets-banner">
+        <div class="pockets-header">
+            <span>DISTRIBUCIÓN DE EGRESOS</span>
+            <span id="pockets-period-label">EJECUCIÓN DEL MES</span>
+        </div>
         <div class="pocket-list">
             <div class="pocket-row">
                 <span class="pocket-name">DEUDA</span>
@@ -854,7 +887,7 @@
     </div>
 </div>
 
-<!-- MODAL EDITAR SALDOS INICIALES (REINICIADOS EN 0) -->
+<!-- MODAL EDITAR SALDOS INICIALES -->
 <div class="modal-backdrop" id="editModal">
     <div class="modal-box">
         <h3 class="modal-title">✎ Saldos Base de Bolsillos</h3>
@@ -885,7 +918,7 @@
 
 <script>
     const STORAGE_URL_KEY = 'bucle_infinito_sheets_url';
-    const STORAGE_CACHE_KEY = 'bucle_infinito_cloud_cache_v4';
+    const STORAGE_CACHE_KEY = 'bucle_infinito_cloud_cache_v5';
 
     const CATEGORIAS_INGRESO = ['Salario', 'Trading', 'Moto', 'Otro'];
     const CATEGORIAS_EGRESO = ['Deuda', 'Gastos Básicos', 'Gastos Necesarios', 'Inversión'];
@@ -893,6 +926,7 @@
     let sheetsUrl = localStorage.getItem(STORAGE_URL_KEY) || '';
     let tipoActual = 'EGRESO';
     let filtroActual = 'ALL';
+    let verTodoHistorico = false;
 
     let state = {
         movimientos: [],
@@ -905,8 +939,18 @@
     };
 
     const fmt = (n) => new Intl.NumberFormat('es-CO').format(Math.round(n));
-    document.getElementById('inputFecha').valueAsDate = new Date();
-    document.getElementById('periodoInput').value = '2026-11';
+
+    // Tomar fecha y mes actual exacto del dispositivo
+    function initSystemDate() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        document.getElementById('inputFecha').value = `${year}-${month}-${day}`;
+        document.getElementById('periodoInput').value = `${year}-${month}`;
+    }
+
+    initSystemDate();
 
     function setCloudStatus(mode, text) {
         const badge = document.getElementById('cloudBadge');
@@ -1012,11 +1056,6 @@
         onCategoriaChange();
     }
 
-    // Reglas actualizadas de bolsillos:
-    // - Bóveda 1% es vitalicia e intocable (NUNCA aparece).
-    // - Si EGRESO es "Inversión": SOLO se puede descontar de "Bolsillo 9%".
-    // - Si EGRESO es "Deuda", "Gastos Básicos" o "Gastos Necesarios":
-    //   permite elegir entre "Efectivo Disponible" o "Bolsillo 9% (Emergencia / Ahorro)".
     function onCategoriaChange() {
         const bolSelect = document.getElementById('inputBolsillo');
         const lblBolsillo = document.getElementById('lbl-bolsillo');
@@ -1055,28 +1094,64 @@
         }
     }
 
+    function onPeriodoChange() {
+        verTodoHistorico = false;
+        document.getElementById('btnAllMonths').classList.remove('active');
+        renderAll();
+    }
+
+    function toggleAllMonths() {
+        verTodoHistorico = !verTodoHistorico;
+        const btn = document.getElementById('btnAllMonths');
+        if (verTodoHistorico) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+            if (!document.getElementById('periodoInput').value) {
+                initSystemDate();
+            }
+        }
+        renderAll();
+    }
+
+    // Cálculo híbrido:
+    // - Saldos reales acumulados (Bóveda 1%, Bolsillo 9%, Efectivo Disponible): suman toda la historia.
+    // - Flujos del periodo (Ingresos, Deuda, Gastos Básicos, Necesarios, Inversión y Tabla): filtran por el mes seleccionado (o todo si se activa VER TODO).
     function getCalculatedBalances() {
         const periodo = document.getElementById('periodoInput').value;
-        const movsPeriodo = periodo
+        const movsPeriodo = (!verTodoHistorico && periodo)
             ? state.movimientos.filter(m => String(m.fecha).startsWith(periodo))
             : state.movimientos;
 
-        let totalIngresos = 0;
+        // 1. SALDOS REALES ACUMULADOS (HISTÓRICOS)
         let totalP1Vitalicio = 0;
-        let saldo9Pct = 0;
-        let efectivoDisponible = 0;
+        let saldo9PctAcumulado = 0;
+        let efectivoDisponibleAcumulado = 0;
 
-        let deuda = Number(state.config.deuda_inicial) || 0;
-        let basicos = Number(state.config.basicos_inicial) || 0;
-        let necesarios = Number(state.config.necesarios_inicial) || 0;
-        let inversion = Number(state.config.inversion_inicial) || 0;
-
-        // El 1% vitalicio acumula todos los 1% históricos sin jamás restarse
         state.movimientos.forEach(m => {
+            const p1 = Number(m.p1) || 0;
+            const p9 = Number(m.p9) || 0;
+            const neto = Number(m.neto) || 0;
+
             if (m.tipo === 'INGRESO') {
-                totalP1Vitalicio += Number(m.p1) || 0;
+                totalP1Vitalicio += p1;
+                saldo9PctAcumulado += p9;
+                efectivoDisponibleAcumulado += neto;
+            } else if (m.tipo === 'EGRESO') {
+                if (m.bolsillo === 'Bolsillo 9%') {
+                    saldo9PctAcumulado -= neto;
+                } else {
+                    efectivoDisponibleAcumulado -= neto;
+                }
             }
         });
+
+        // 2. FLUJOS DEL MES SELECCIONADO (O HISTÓRICO COMPLETO SI VER TODO ESTÁ ACTIVO)
+        let ingresosMes = 0;
+        let deudaMes = Number(state.config.deuda_inicial) || 0;
+        let basicosMes = Number(state.config.basicos_inicial) || 0;
+        let necesariosMes = Number(state.config.necesarios_inicial) || 0;
+        let inversionMes = Number(state.config.inversion_inicial) || 0;
 
         movsPeriodo.forEach(m => {
             const p1 = Number(m.p1) || 0;
@@ -1084,57 +1159,49 @@
             const neto = Number(m.neto) || 0;
 
             if (m.tipo === 'INGRESO') {
-                const bruto = neto + p1 + p9;
-                totalIngresos += bruto;
-                saldo9Pct += p9;
-                efectivoDisponible += neto;
+                ingresosMes += (neto + p1 + p9);
             } else if (m.tipo === 'EGRESO') {
-                // Descontar del bolsillo seleccionado (Bolsillo 9% o Efectivo Disponible)
-                if (m.bolsillo === 'Bolsillo 9%') {
-                    saldo9Pct -= neto;
-                } else {
-                    efectivoDisponible -= neto;
-                }
-
-                // Acumular en la barra de la categoría correspondiente
-                if (m.categoria === 'Deuda') deuda += neto;
-                if (m.categoria === 'Gastos Básicos') basicos += neto;
-                if (m.categoria === 'Gastos Necesarios') necesarios += neto;
-                if (m.categoria === 'Inversión') inversion += neto;
+                if (m.categoria === 'Deuda') deudaMes += neto;
+                if (m.categoria === 'Gastos Básicos') basicosMes += neto;
+                if (m.categoria === 'Gastos Necesarios') necesariosMes += neto;
+                if (m.categoria === 'Inversión') inversionMes += neto;
             }
         });
 
         return {
             movsPeriodo,
-            totalIngresos,
+            ingresosMes,
             totalP1Vitalicio,
-            saldo9Pct,
-            efectivoDisponible,
-            deuda,
-            basicos,
-            necesarios,
-            inversion
+            saldo9PctAcumulado,
+            efectivoDisponibleAcumulado,
+            deudaMes,
+            basicosMes,
+            necesariosMes,
+            inversionMes
         };
     }
 
     function renderAll() {
         const b = getCalculatedBalances();
 
-        document.getElementById('kpi-ingreso').textContent = fmt(b.totalIngresos);
+        document.getElementById('kpi-ingreso').textContent = fmt(b.ingresosMes);
+        document.getElementById('sub-ingreso').textContent = verTodoHistorico ? 'Entrada Bruta Histórica' : 'Flujo Bruto del Mes';
+        document.getElementById('pockets-period-label').textContent = verTodoHistorico ? 'ACUMULADO HISTÓRICO' : 'EJECUCIÓN DEL MES';
+
         document.getElementById('kpi-1pct').textContent = fmt(b.totalP1Vitalicio);
-        document.getElementById('kpi-9pct').textContent = fmt(b.saldo9Pct);
-        document.getElementById('kpi-libre').textContent = '$ ' + fmt(b.efectivoDisponible);
+        document.getElementById('kpi-9pct').textContent = fmt(b.saldo9PctAcumulado);
+        document.getElementById('kpi-libre').textContent = '$ ' + fmt(b.efectivoDisponibleAcumulado);
 
-        document.getElementById('bol-deuda').textContent = fmt(b.deuda);
-        document.getElementById('bol-basicos').textContent = fmt(b.basicos);
-        document.getElementById('bol-necesarios').textContent = fmt(b.necesarios);
-        document.getElementById('bol-inversion').textContent = fmt(b.inversion);
+        document.getElementById('bol-deuda').textContent = fmt(b.deudaMes);
+        document.getElementById('bol-basicos').textContent = fmt(b.basicosMes);
+        document.getElementById('bol-necesarios').textContent = fmt(b.necesariosMes);
+        document.getElementById('bol-inversion').textContent = fmt(b.inversionMes);
 
-        const maxVal = Math.max(b.deuda, b.basicos, b.necesarios, b.inversion, 1);
-        document.getElementById('bar-deuda').style.width = (b.deuda > 0 ? Math.max(6, Math.round((b.deuda / maxVal) * 100)) : 0) + '%';
-        document.getElementById('bar-basicos').style.width = (b.basicos > 0 ? Math.max(6, Math.round((b.basicos / maxVal) * 100)) : 0) + '%';
-        document.getElementById('bar-necesarios').style.width = (b.necesarios > 0 ? Math.max(6, Math.round((b.necesarios / maxVal) * 100)) : 0) + '%';
-        document.getElementById('bar-inversion').style.width = (b.inversion > 0 ? Math.max(6, Math.round((b.inversion / maxVal) * 100)) : 0) + '%';
+        const maxVal = Math.max(b.deudaMes, b.basicosMes, b.necesariosMes, b.inversionMes, 1);
+        document.getElementById('bar-deuda').style.width = (b.deudaMes > 0 ? Math.max(6, Math.round((b.deudaMes / maxVal) * 100)) : 0) + '%';
+        document.getElementById('bar-basicos').style.width = (b.basicosMes > 0 ? Math.max(6, Math.round((b.basicosMes / maxVal) * 100)) : 0) + '%';
+        document.getElementById('bar-necesarios').style.width = (b.necesariosMes > 0 ? Math.max(6, Math.round((b.necesariosMes / maxVal) * 100)) : 0) + '%';
+        document.getElementById('bar-inversion').style.width = (b.inversionMes > 0 ? Math.max(6, Math.round((b.inversionMes / maxVal) * 100)) : 0) + '%';
 
         const tbody = document.getElementById('tablaMovimientos');
         tbody.innerHTML = '';
@@ -1182,14 +1249,14 @@
             bolsilloFinal = 'Efectivo Disponible (90%)';
         } else {
             if (cat === 'Inversión' || bolsilloSeleccionado === 'Bolsillo 9%') {
-                if (val > balances.saldo9Pct) {
-                    alert(`Saldo insuficiente en el Bolsillo 9%. Disponible: $ ${fmt(balances.saldo9Pct)}`);
+                if (val > balances.saldo9PctAcumulado) {
+                    alert(`Saldo insuficiente en el Bolsillo 9%. Disponible: $ ${fmt(balances.saldo9PctAcumulado)}`);
                     return;
                 }
                 bolsilloFinal = 'Bolsillo 9%';
             } else {
-                if (val > balances.efectivoDisponible) {
-                    alert(`Saldo insuficiente en Efectivo Disponible. Disponible: $ ${fmt(balances.efectivoDisponible)}`);
+                if (val > balances.efectivoDisponibleAcumulado) {
+                    alert(`Saldo insuficiente en Efectivo Disponible. Disponible: $ ${fmt(balances.efectivoDisponibleAcumulado)}`);
                     return;
                 }
                 bolsilloFinal = 'Efectivo Disponible';

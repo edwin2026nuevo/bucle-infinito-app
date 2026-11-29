@@ -9,7 +9,6 @@
             --bg-gradient: linear-gradient(135deg, #F59E0B 0%, #D97706 45%, #B45309 100%);
             --navy-dark: #0A192F;
             --navy-mid: #164E87;
-            --navy-blue: #1D4ED8;
             --gold-accent: #FBBF24;
             --emerald-glow: #10B981;
             --slate-900: #0F172A;
@@ -236,7 +235,7 @@
             color: #fff;
         }
 
-        /* FILA 1: 3 TARJETAS SUPERIORES (INGRESOS | 1% | 9%) */
+        /* FILA 1: 3 TARJETAS SUPERIORES */
         .top-kpi-row {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -283,7 +282,7 @@
             color: var(--navy-dark);
         }
 
-        /* FILA 2: EFECTIVO LIBRE (2/3) + BOTONES +INGRESO / -EGRESO (1/3) */
+        /* FILA 2: EFECTIVO LIBRE + BOTONES */
         .hero-action-grid {
             display: grid;
             grid-template-columns: 2fr 1fr;
@@ -377,7 +376,7 @@
             transform: scale(1.015);
         }
 
-        /* FILA 3: BLOQUE AZUL DE BOLSILLOS (DEUDA, GASTOS BASICOS, GASTOS NECESARIOS, INVERSION) */
+        /* FILA 3: BLOQUE AZUL DE BOLSILLOS */
         .pockets-banner {
             background: linear-gradient(135deg, #134E8E 0%, #0A2E5C 100%);
             border-radius: 16px;
@@ -403,14 +402,10 @@
             transition: background 0.2s;
         }
 
-        .pocket-row:hover {
-            background: rgba(255, 255, 255, 0.08);
-        }
+        .pocket-row:hover { background: rgba(255, 255, 255, 0.08); }
 
         @media (max-width: 640px) {
-            .pocket-row {
-                grid-template-columns: 1fr auto;
-            }
+            .pocket-row { grid-template-columns: 1fr auto; }
             .pocket-bar-wrap { display: none; }
         }
 
@@ -444,7 +439,7 @@
             transition: width 0.4s ease;
         }
 
-        /* FILA 4: FORMULARIO COMPACTO */
+        /* FILA 4: FORMULARIO */
         .card-white {
             background: var(--white-glass);
             border-radius: 16px;
@@ -519,7 +514,32 @@
             box-shadow: 0 6px 15px rgba(22, 163, 74, 0.3);
         }
 
-        /* FILA 5: TABLA DE REGISTROS */
+        /* FILA 5: TABLA */
+        .table-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            background: #EFF6FF;
+            border-bottom: 1px solid #BFDBFE;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--navy-dark);
+        }
+
+        .btn-reset-mini {
+            background: #FEE2E2;
+            color: #B91C1C;
+            border: 1px solid #FCA5A5;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-reset-mini:hover { background: #FECACA; }
+
         .table-wrap {
             overflow-x: auto;
             border-radius: 16px;
@@ -558,6 +578,64 @@
         tbody tr:hover { background: #FFFBEB; }
         tbody tr:last-child td { border-bottom: none; }
 
+        .btn-del {
+            background: #FEE2E2;
+            color: #DC2626;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-del:hover {
+            background: #DC2626;
+            color: #fff;
+        }
+
+        /* MODAL EDITAR */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 25, 47, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 16px;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal-card {
+            background: #fff;
+            border-radius: 18px;
+            max-width: 440px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--navy-dark);
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
         footer {
             text-align: center;
             font-size: 11px;
@@ -581,11 +659,11 @@
 
             <div class="period-box">
                 <span>PERIODO:</span>
-                <input type="month" id="periodoInput" value="2026-11">
+                <input type="month" id="periodoInput" value="2026-11" onchange="guardarEstado()">
             </div>
 
             <div class="user-group">
-                <div class="status-badge"><span class="status-dot"></span> Conectado</div>
+                <div class="status-badge"><span class="status-dot"></span> Guardado Local</div>
                 <div class="user-badge">
                     <span>Edwin Alexander</span>
                     <div class="avatar">EA</div>
@@ -594,13 +672,13 @@
         </div>
 
         <nav>
-            <button class="nav-btn active" onclick="selectTab(this)"><div class="nav-icon">⊞</div><span class="nav-label">Tablero</span></button>
-            <button class="nav-btn" onclick="selectTab(this)"><div class="nav-icon">⊕</div><span class="nav-label">Depósito</span></button>
-            <button class="nav-btn" onclick="selectTab(this)"><div class="nav-icon">⊖</div><span class="nav-label">Gastos</span></button>
-            <button class="nav-btn" onclick="selectTab(this)"><div class="nav-icon">📈</div><span class="nav-label">Inversión</span></button>
-            <button class="nav-btn" onclick="selectTab(this)"><div class="nav-icon">💳</div><span class="nav-label">Deudas</span></button>
-            <button class="nav-btn" onclick="selectTab(this)"><div class="nav-icon">🛡</div><span class="nav-label">Bóveda 1%</span></button>
-            <button class="nav-btn" onclick="selectTab(this)"><div class="nav-icon">✎</div><span class="nav-label">Editar</span></button>
+            <button class="nav-btn active" onclick="filtrarVista(this, 'TODOS')"><div class="nav-icon">⊞</div><span class="nav-label">Tablero</span></button>
+            <button class="nav-btn" onclick="filtrarVista(this, 'INGRESO')"><div class="nav-icon">⊕</div><span class="nav-label">Depósito</span></button>
+            <button class="nav-btn" onclick="filtrarVista(this, 'GASTOS')"><div class="nav-icon">⊖</div><span class="nav-label">Gastos</span></button>
+            <button class="nav-btn" onclick="filtrarVista(this, 'Inversión')"><div class="nav-icon">📈</div><span class="nav-label">Inversión</span></button>
+            <button class="nav-btn" onclick="filtrarVista(this, 'Deuda')"><div class="nav-icon">💳</div><span class="nav-label">Deudas</span></button>
+            <button class="nav-btn" onclick="filtrarVista(this, 'Bóveda 1%')"><div class="nav-icon">🛡</div><span class="nav-label">Bóveda 1%</span></button>
+            <button class="nav-btn" onclick="abrirModalEditar()"><div class="nav-icon">✎</div><span class="nav-label">Editar</span></button>
             <button class="nav-btn" onclick="exportCSV()"><div class="nav-icon">⬇</div><span class="nav-label">Exportar</span></button>
         </nav>
     </header>
@@ -646,22 +724,22 @@
             <div class="pocket-row">
                 <span class="pocket-name">DEUDA</span>
                 <span class="pocket-val" id="bol-deuda">30.000</span>
-                <div class="pocket-bar-wrap"><div class="pocket-bar-fill" style="width: 33%;"></div></div>
+                <div class="pocket-bar-wrap"><div class="pocket-bar-fill" id="bar-deuda" style="width: 33%;"></div></div>
             </div>
             <div class="pocket-row">
                 <span class="pocket-name">GASTOS BASICOS</span>
                 <span class="pocket-val" id="bol-basicos">35.000</span>
-                <div class="pocket-bar-wrap"><div class="pocket-bar-fill" style="width: 39%;"></div></div>
+                <div class="pocket-bar-wrap"><div class="pocket-bar-fill" id="bar-basicos" style="width: 39%;"></div></div>
             </div>
             <div class="pocket-row">
                 <span class="pocket-name">GASTOS NECESARIOS</span>
                 <span class="pocket-val" id="bol-necesarios">10.000</span>
-                <div class="pocket-bar-wrap"><div class="pocket-bar-fill" style="width: 11%;"></div></div>
+                <div class="pocket-bar-wrap"><div class="pocket-bar-fill" id="bar-necesarios" style="width: 11%;"></div></div>
             </div>
             <div class="pocket-row">
                 <span class="pocket-name">INVERSION</span>
                 <span class="pocket-val" id="bol-inversion">5.000</span>
-                <div class="pocket-bar-wrap"><div class="pocket-bar-fill" style="width: 6%;"></div></div>
+                <div class="pocket-bar-wrap"><div class="pocket-bar-fill" id="bar-inversion" style="width: 6%;"></div></div>
             </div>
         </div>
     </section>
@@ -684,7 +762,7 @@
                 </select>
             </div>
             <div class="form-group">
-                <label>DESCONTAR DE</label>
+                <label>DESCONTAR DE / DESTINO</label>
                 <select id="inputBolsillo">
                     <option value="Efectivo Libre (90%)">Efectivo Libre (90%)</option>
                     <option value="Deuda">Deuda</option>
@@ -706,6 +784,10 @@
 
     <!-- FILA 5: TABLA DE REGISTROS -->
     <section class="table-wrap">
+        <div class="table-header-bar">
+            <span id="filtro-titulo">VISTA: TODOS LOS MOVIMIENTOS</span>
+            <button type="button" class="btn-reset-mini" onclick="reiniciarTodo()">Reiniciar Datos</button>
+        </div>
         <table>
             <thead>
                 <tr>
@@ -717,20 +799,10 @@
                     <th>9% PEAJE</th>
                     <th>MONTO NETO</th>
                     <th>BOLSILLO</th>
+                    <th>ACCIÓN</th>
                 </tr>
             </thead>
-            <tbody id="tablaMovimientos">
-                <tr>
-                    <td>1</td>
-                    <td>2026-11-29</td>
-                    <td style="color:#059669; font-weight:800;">INGRESO</td>
-                    <td>Salario Base</td>
-                    <td>1.000</td>
-                    <td>9.000</td>
-                    <td style="font-weight:800; color:#0F172A;">90.000</td>
-                    <td>Efectivo Libre (90%)</td>
-                </tr>
-            </tbody>
+            <tbody id="tablaMovimientos"></tbody>
         </table>
     </section>
 
@@ -739,22 +811,133 @@
     </footer>
 </div>
 
+<!-- MODAL EDITAR SALDOS -->
+<div class="modal-overlay" id="modalEditar">
+    <div class="modal-card">
+        <div class="modal-title">
+            <span>Editar Saldos de Bolsillos</span>
+            <button onclick="cerrarModalEditar()" style="background:none;border:none;font-size:18px;cursor:pointer;font-weight:900;">✕</button>
+        </div>
+        <div class="modal-grid">
+            <div class="form-group">
+                <label>EFECTIVO LIBRE ($)</label>
+                <input type="number" id="edit-libre">
+            </div>
+            <div class="form-group">
+                <label>DEUDA ($)</label>
+                <input type="number" id="edit-deuda">
+            </div>
+            <div class="form-group">
+                <label>GASTOS BÁSICOS ($)</label>
+                <input type="number" id="edit-basicos">
+            </div>
+            <div class="form-group">
+                <label>GASTOS NECESARIOS ($)</label>
+                <input type="number" id="edit-necesarios">
+            </div>
+            <div class="form-group" style="grid-column: span 2;">
+                <label>INVERSIÓN ($)</label>
+                <input type="number" id="edit-inversion">
+            </div>
+        </div>
+        <button type="button" class="btn-submit ingreso-mode" onclick="guardarEdicionSaldos()">GUARDAR CAMBIOS</button>
+    </div>
+</div>
+
 <script>
+    const STORAGE_KEY = 'bucle_infinito_v5_data';
     let tipoActual = 'EGRESO';
-    let nextId = 2;
-    let saldos = {
-        ingreso: 100000,
-        p1: 1000,
-        p9: 9000,
-        libre: 90000,
-        deuda: 30000,
-        basicos: 35000,
-        necesarios: 10000,
-        inversion: 5000
+    let filtroActual = 'TODOS';
+
+    const estadoInicial = {
+        periodo: '2026-11',
+        nextId: 2,
+        saldos: {
+            ingreso: 100000,
+            p1: 1000,
+            p9: 9000,
+            libre: 90000,
+            deuda: 30000,
+            basicos: 35000,
+            necesarios: 10000,
+            inversion: 5000
+        },
+        movimientos: [
+            {
+                id: 1,
+                fecha: '2026-11-29',
+                tipo: 'INGRESO',
+                categoria: 'Salario / Ingreso',
+                p1: 1000,
+                p9: 9000,
+                neto: 90000,
+                valorBruto: 100000,
+                bolsillo: 'Efectivo Libre (90%)'
+            }
+        ]
     };
+
+    let estado = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(estadoInicial));
 
     const fmt = (n) => new Intl.NumberFormat('es-CO').format(Math.round(n));
     document.getElementById('inputFecha').valueAsDate = new Date();
+    document.getElementById('periodoInput').value = estado.periodo;
+
+    function guardarEstado() {
+        estado.periodo = document.getElementById('periodoInput').value;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+    }
+
+    function actualizarUI() {
+        const s = estado.saldos;
+        document.getElementById('kpi-ingreso').textContent = fmt(s.ingreso);
+        document.getElementById('kpi-1pct').textContent = fmt(s.p1);
+        document.getElementById('kpi-9pct').textContent = fmt(s.p9);
+        document.getElementById('kpi-libre').textContent = '$ ' + fmt(s.libre);
+
+        document.getElementById('bol-deuda').textContent = fmt(s.deuda);
+        document.getElementById('bol-basicos').textContent = fmt(s.basicos);
+        document.getElementById('bol-necesarios').textContent = fmt(s.necesarios);
+        document.getElementById('bol-inversion').textContent = fmt(s.inversion);
+
+        // Barras proporcionales dinámicas respecto al mayor monto o base 100.000
+        const base = Math.max(s.ingreso, s.deuda, s.basicos, s.necesarios, s.inversion, 1);
+        document.getElementById('bar-deuda').style.width = Math.min(100, Math.round((s.deuda / base) * 100)) + '%';
+        document.getElementById('bar-basicos').style.width = Math.min(100, Math.round((s.basicos / base) * 100)) + '%';
+        document.getElementById('bar-necesarios').style.width = Math.min(100, Math.round((s.necesarios / base) * 100)) + '%';
+        document.getElementById('bar-inversion').style.width = Math.min(100, Math.round((s.inversion / base) * 100)) + '%';
+
+        renderTabla();
+    }
+
+    function renderTabla() {
+        const tbody = document.getElementById('tablaMovimientos');
+        tbody.innerHTML = '';
+
+        const filtrados = estado.movimientos.filter(m => {
+            if (filtroActual === 'TODOS') return true;
+            if (filtroActual === 'INGRESO') return m.tipo === 'INGRESO';
+            if (filtroActual === 'GASTOS') return m.tipo === 'EGRESO';
+            return m.categoria === filtroActual || m.bolsillo === filtroActual;
+        });
+
+        filtrados.forEach(m => {
+            const tr = document.createElement('tr');
+            const color = m.tipo === 'INGRESO' ? '#059669' : '#DC2626';
+            tr.innerHTML = `
+                <td>${m.id}</td>
+                <td>${m.fecha}</td>
+                <td style="color:${color}; font-weight:800;">${m.tipo}</td>
+                <td>${m.categoria}</td>
+                <td>${fmt(m.p1)}</td>
+                <td>${fmt(m.p9)}</td>
+                <td style="font-weight:800; color:#0F172A;">${fmt(m.neto)}</td>
+                <td>${m.bolsillo}</td>
+                <td><button type="button" class="btn-del" title="Eliminar registro" onclick="eliminarMovimiento(${m.id})">✕</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
 
     function setTipo(tipo) {
         tipoActual = tipo;
@@ -791,58 +974,114 @@
             p1 = val * 0.01;
             p9 = val * 0.09;
             neto = val - p1 - p9;
-            saldos.ingreso += val;
-            saldos.p1 += p1;
-            saldos.p9 += p9;
-            saldos.libre += neto;
+            estado.saldos.ingreso += val;
+            estado.saldos.p1 += p1;
+            estado.saldos.p9 += p9;
+            estado.saldos.libre += neto;
         } else {
-            saldos.libre -= val;
-            if (bol === 'Deuda' || cat === 'Deuda') saldos.deuda = Math.max(0, saldos.deuda - val);
-            if (bol === 'Gastos Básicos' || cat === 'Gastos Básicos') saldos.basicos = Math.max(0, saldos.basicos - val);
-            if (bol === 'Gastos Necesarios' || cat === 'Gastos Necesarios') saldos.necesarios = Math.max(0, saldos.necesarios - val);
-            if (bol === 'Inversión' || cat === 'Inversión') saldos.inversion += val;
+            estado.saldos.libre -= val;
+            if (bol === 'Deuda' || cat === 'Deuda') estado.saldos.deuda = Math.max(0, estado.saldos.deuda - val);
+            if (bol === 'Gastos Básicos' || cat === 'Gastos Básicos') estado.saldos.basicos = Math.max(0, estado.saldos.basicos - val);
+            if (bol === 'Gastos Necesarios' || cat === 'Gastos Necesarios') estado.saldos.necesarios = Math.max(0, estado.saldos.necesarios - val);
+            if (bol === 'Inversión' || cat === 'Inversión') estado.saldos.inversion += val;
         }
 
-        document.getElementById('kpi-ingreso').textContent = fmt(saldos.ingreso);
-        document.getElementById('kpi-1pct').textContent = fmt(saldos.p1);
-        document.getElementById('kpi-9pct').textContent = fmt(saldos.p9);
-        document.getElementById('kpi-libre').textContent = '$ ' + fmt(saldos.libre);
+        estado.movimientos.unshift({
+            id: estado.nextId++,
+            fecha,
+            tipo: tipoActual,
+            categoria: cat,
+            p1,
+            p9,
+            neto,
+            valorBruto: val,
+            bolsillo: bol
+        });
 
-        document.getElementById('bol-deuda').textContent = fmt(saldos.deuda);
-        document.getElementById('bol-basicos').textContent = fmt(saldos.basicos);
-        document.getElementById('bol-necesarios').textContent = fmt(saldos.necesarios);
-        document.getElementById('bol-inversion').textContent = fmt(saldos.inversion);
-
-        const tr = document.createElement('tr');
-        const color = tipoActual === 'INGRESO' ? '#059669' : '#DC2626';
-        tr.innerHTML = `
-            <td>${nextId++}</td>
-            <td>${fecha}</td>
-            <td style="color:${color}; font-weight:800;">${tipoActual}</td>
-            <td>${cat}</td>
-            <td>${fmt(p1)}</td>
-            <td>${fmt(p9)}</td>
-            <td style="font-weight:800; color:#0F172A;">${fmt(neto)}</td>
-            <td>${bol}</td>
-        `;
-        document.getElementById('tablaMovimientos').prepend(tr);
+        guardarEstado();
+        actualizarUI();
         document.getElementById('inputValor').value = '';
     });
 
-    function selectTab(btn) {
+    function eliminarMovimiento(id) {
+        const idx = estado.movimientos.findIndex(m => m.id === id);
+        if (idx === -1) return;
+        const m = estado.movimientos[idx];
+
+        if (m.tipo === 'INGRESO') {
+            estado.saldos.ingreso = Math.max(0, estado.saldos.ingreso - m.valorBruto);
+            estado.saldos.p1 = Math.max(0, estado.saldos.p1 - m.p1);
+            estado.saldos.p9 = Math.max(0, estado.saldos.p9 - m.p9);
+            estado.saldos.libre -= m.neto;
+        } else {
+            estado.saldos.libre += m.valorBruto;
+            if (m.bolsillo === 'Deuda' || m.categoria === 'Deuda') estado.saldos.deuda += m.valorBruto;
+            if (m.bolsillo === 'Gastos Básicos' || m.categoria === 'Gastos Básicos') estado.saldos.basicos += m.valorBruto;
+            if (m.bolsillo === 'Gastos Necesarios' || m.categoria === 'Gastos Necesarios') estado.saldos.necesarios += m.valorBruto;
+            if (m.bolsillo === 'Inversión' || m.categoria === 'Inversión') estado.saldos.inversion = Math.max(0, estado.saldos.inversion - m.valorBruto);
+        }
+
+        estado.movimientos.splice(idx, 1);
+        guardarEstado();
+        actualizarUI();
+    }
+
+    function filtrarVista(btn, filtro) {
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
+        filtroActual = filtro;
+        document.getElementById('filtro-titulo').textContent = 'VISTA: ' + (filtro === 'TODOS' ? 'TODOS LOS MOVIMIENTOS' : filtro.toUpperCase());
+        renderTabla();
+    }
+
+    function abrirModalEditar() {
+        document.getElementById('edit-libre').value = estado.saldos.libre;
+        document.getElementById('edit-deuda').value = estado.saldos.deuda;
+        document.getElementById('edit-basicos').value = estado.saldos.basicos;
+        document.getElementById('edit-necesarios').value = estado.saldos.necesarios;
+        document.getElementById('edit-inversion').value = estado.saldos.inversion;
+        document.getElementById('modalEditar').classList.add('open');
+    }
+
+    function cerrarModalEditar() {
+        document.getElementById('modalEditar').classList.remove('open');
+    }
+
+    function guardarEdicionSaldos() {
+        estado.saldos.libre = parseFloat(document.getElementById('edit-libre').value) || 0;
+        estado.saldos.deuda = parseFloat(document.getElementById('edit-deuda').value) || 0;
+        estado.saldos.basicos = parseFloat(document.getElementById('edit-basicos').value) || 0;
+        estado.saldos.necesarios = parseFloat(document.getElementById('edit-necesarios').value) || 0;
+        estado.saldos.inversion = parseFloat(document.getElementById('edit-inversion').value) || 0;
+        guardarEstado();
+        actualizarUI();
+        cerrarModalEditar();
+    }
+
+    function reiniciarTodo() {
+        if (!confirm('¿Deseas reiniciar todos los saldos y movimientos a cero?')) return;
+        estado = {
+            periodo: document.getElementById('periodoInput').value,
+            nextId: 1,
+            saldos: { ingreso: 0, p1: 0, p9: 0, libre: 0, deuda: 0, basicos: 0, necesarios: 0, inversion: 0 },
+            movimientos: []
+        };
+        guardarEstado();
+        actualizarUI();
     }
 
     function exportCSV() {
-        const rows = Array.from(document.querySelectorAll("table tr"));
-        const csv = rows.map(r => Array.from(r.querySelectorAll("th, td")).map(c => `"${c.innerText}"`).join(",")).join("\n");
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const a = document.createElement("a");
+        const headers = ['#ID', 'FECHA', 'TIPO', 'CATEGORIA', '1% PEAJE', '9% PEAJE', 'MONTO NETO', 'BOLSILLO'];
+        const rows = estado.movimientos.map(m => [m.id, m.fecha, m.tipo, m.categoria, m.p1, m.p9, m.neto, m.bolsillo]);
+        const csv = [headers, ...rows].map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = "bucle_infinito.csv";
+        a.download = `bucle_infinito_${estado.periodo}.csv`;
         a.click();
     }
+
+    actualizarUI();
 </script>
 </body>
 </html>
